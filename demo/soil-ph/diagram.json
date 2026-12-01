@@ -1,0 +1,16 @@
+{
+  "version": 1,
+  "author": "Rekolt Alert",
+  "editor": "wokwi",
+  "parts": [
+    {"type":"board-esp32-devkit-c-v4","id":"esp","top":0,"left":0,"attrs":{}},
+    {"type":"wokwi-potentiometer","id":"ph","top":5,"left":230,"attrs":{"value":"512"}}
+  ],
+  "connections": [
+    ["ph:VCC","esp:3V3","red",[]],
+    ["ph:GND","esp:GND.1","black",[]],
+    ["ph:SIG","esp:34","green",[]],
+    ["esp:TX","$serialMonitor:RX","",[]],
+    ["esp:RX","$serialMonitor:TX","",[]]
+  ]
+}
