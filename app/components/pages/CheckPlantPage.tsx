@@ -23,6 +23,8 @@ import {
   isAbortError,
   microphoneErrorMessage,
   prepareVoicePlayback,
+  speakBrowserReply,
+  speakEnglish,
   speakMorisien,
   startManualSpeechRecording,
   transcribeSpeech,
@@ -44,12 +46,12 @@ const doctorCopy = {
     online: "Pare pou ede",
     welcome:
       "Bonzour! Dir mwa ki plant ou ena ek ki sanzman ou finn remarke. Ou kapav ekrir, koze ouswa azout enn foto.",
-    prompt: "Dekrir problem ou plant…",
+    prompt: "Dekrir problem ou plant.",
     send: "Avoy mesaz",
     attach: "Azout foto",
     listen: "Koz ar Dokter Plant",
     stopListening: "Aret ekoute",
-    listening: "Mo pe ekout ou…",
+    listening: "Mo pe ekout ou.",
     conversation: "Koumans enn konversasion lavwa",
     imageDescription:
       "Dir mwa ki ou finn remarke lor plant-la.",
@@ -69,7 +71,7 @@ const doctorCopy = {
       "Mo plant piman pe vinn zonn.",
       "Ena bann trou lor mo fey.",
     ],
-    attachmentLimit: "Ziska 3 foto · JPEG, PNG ouswa WebP",
+    attachmentLimit: "Ziska 3 foto � JPEG, PNG ouswa WebP",
     imageAlt: "Foto plant ki finn swazir",
   },
   en: {
@@ -80,12 +82,12 @@ const doctorCopy = {
     online: "Ready to help",
     welcome:
       "Hello! Tell me which plant you have and what changed. You can type, speak or attach a photo.",
-    prompt: "Describe your plant problem…",
+    prompt: "Describe your plant problem.",
     send: "Send message",
     attach: "Attach photos",
     listen: "Speak to Dokter Plant",
     stopListening: "Stop listening",
-    listening: "Listening to you…",
+    listening: "Listening to you.",
     conversation: "Start a hands-free voice conversation",
     imageDescription:
       "Tell me what you noticed on the plant.",
@@ -105,7 +107,7 @@ const doctorCopy = {
       "My chilli plant is turning yellow.",
       "There are holes in my leaves.",
     ],
-    attachmentLimit: "Up to 3 photos · JPEG, PNG or WebP",
+    attachmentLimit: "Up to 3 photos � JPEG, PNG or WebP",
     imageAlt: "Selected plant photo",
   },
 } as const;
@@ -149,7 +151,7 @@ function shopProductAction(
       in_stock: "en stock",
       low_stock: "stock faible",
       out_of_stock: "en rupture de stock",
-      unknown: "stock non enregistré",
+      unknown: "stock non enregistr�",
     },
     mfe: {
       in_stock: "ena an stok",
@@ -160,7 +162,7 @@ function shopProductAction(
   }[language][product.stock_status];
   const name =
     language === "mfe" && product.name_mfe ? product.name_mfe : product.name;
-  return `${name} [${product.id}] — ${status}`;
+  return `${name} [${product.id}] - ${status}`;
 }
 
 /** Dedicated plant-assistant conversation with voice, speech and attachments. */
@@ -175,6 +177,7 @@ export function CheckPlantPage() {
   const [quickMicInitialising, setQuickMicInitialising] = useState(false);
   const [quickMicProcessing, setQuickMicProcessing] = useState(false);
   const [voiceConversationOpen, setVoiceConversationOpen] = useState(false);
+  const [speakingReply, setSpeakingReply] = useState(false);
   const [error, setError] = useState("");
   const fileInputRef = useRef<HTMLInputElement>(null);
   const formRef = useRef<HTMLFormElement>(null);
@@ -182,6 +185,8 @@ export function CheckPlantPage() {
   const quickMicRecorderRef = useRef<ManualSpeechRecorder | null>(null);
   const chatCaseIdRef = useRef<string | undefined>(undefined);
   const attachmentsRef = useRef<AttachmentPreview[]>([]);
+  const pendingAttachmentsRef = useRef<AttachmentPreview[]>([]);
+  const replyPlaybackRef = useRef<AbortController | null>(null);
   const submittingRef = useRef(false);
 
   useEffect(() => {
@@ -190,9 +195,11 @@ export function CheckPlantPage() {
 
   useEffect(() => {
     return () => {
-      attachmentsRef.current.forEach((attachment) =>
+      [...attachmentsRef.current, ...pendingAttachmentsRef.current].forEach((attachment) =>
         URL.revokeObjectURL(attachment.previewUrl),
       );
+      pendingAttachmentsRef.current = [];
+      replyPlaybackRef.current?.abort();
       quickMicRecorderRef.current?.cancel();
       quickMicRecorderRef.current = null;
       quickMicAbortRef.current?.abort();
@@ -310,32 +317,40 @@ export function CheckPlantPage() {
     }
   };
 
-  /** Reads Morisien replies with the calibrated model. */
+  /** Only one chat reply may play or wait for synthesis at a time. */
   const speakReply = async (
     text: string,
     replyLanguage: ConversationLanguage,
   ) => {
-    if (replyLanguage === "mfe") {
-      try {
-        await prepareVoicePlayback();
-        await speakMorisien(text);
-      } catch (speechError) {
-        setError(
-          speechError instanceof Error ? speechError.message : content.error,
-        );
-      }
-      return;
-    }
-    if (!("speechSynthesis" in window)) {
+    if (replyPlaybackRef.current || voiceConversationOpen) return;
+    if (replyLanguage === "fr" && !("speechSynthesis" in window)) {
       setError(content.voiceUnsupported);
       return;
     }
 
-    window.speechSynthesis.cancel();
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = replyLanguage === "fr" ? "fr-FR" : "en-GB";
-    utterance.rate = 0.94;
-    window.speechSynthesis.speak(utterance);
+    const controller = new AbortController();
+    replyPlaybackRef.current = controller;
+    setSpeakingReply(true);
+    try {
+      if (replyLanguage === "mfe") {
+        await prepareVoicePlayback();
+        await speakMorisien(text, controller.signal);
+      } else if (replyLanguage === "en") {
+        await prepareVoicePlayback().catch(() => undefined);
+        await speakEnglish(text, controller.signal);
+      } else {
+        await speakBrowserReply(text, controller.signal, "fr-FR");
+      }
+    } catch (speechError) {
+      if (!controller.signal.aborted) {
+        setError(
+          speechError instanceof Error ? speechError.message : content.error,
+        );
+      }
+    } finally {
+      replyPlaybackRef.current = null;
+      if (!controller.signal.aborted) setSpeakingReply(false);
+    }
   };
 
   const submitMessage = async (event: React.FormEvent<HTMLFormElement>) => {
@@ -364,6 +379,10 @@ export function CheckPlantPage() {
     };
 
     submittingRef.current = true;
+    pendingAttachmentsRef.current = sentAttachments;
+    attachmentsRef.current = [];
+    setAttachments([]);
+    if (fileInputRef.current) fileInputRef.current.value = "";
     setMessages((current) => [...current, userMessage]);
     setPrompt("");
     setError("");
@@ -408,9 +427,12 @@ export function CheckPlantPage() {
       sentAttachments.forEach((attachment) =>
         URL.revokeObjectURL(attachment.previewUrl),
       );
-      setAttachments([]);
-      if (fileInputRef.current) fileInputRef.current.value = "";
     } catch (submitError) {
+      if (formRef.current) {
+        attachmentsRef.current = sentAttachments;
+        setAttachments(sentAttachments);
+        setPrompt((current) => current || cleanPrompt);
+      }
       const errorMessage =
         submitError instanceof Error ? submitError.message : content.error;
       setError(errorMessage);
@@ -427,6 +449,7 @@ export function CheckPlantPage() {
         },
       ]);
     } finally {
+      pendingAttachmentsRef.current = [];
       submittingRef.current = false;
       setSubmitting(false);
     }
@@ -488,6 +511,7 @@ export function CheckPlantPage() {
                   className="speak-reply"
                   type="button"
                   onClick={() => void speakReply(content.welcome, language)}
+                  disabled={speakingReply || voiceConversationOpen}
                   aria-label={content.speak}
                   title={content.speak}
                 >
@@ -561,6 +585,7 @@ export function CheckPlantPage() {
                         )
                       }
                       aria-label={content.speak}
+                      disabled={speakingReply || voiceConversationOpen}
                       title={content.speak}
                     >
                       <Volume2 size={16} />
@@ -676,11 +701,12 @@ export function CheckPlantPage() {
                 className="composer-tool conversation-tool"
                 type="button"
                 onClick={() => {
+                  if (replyPlaybackRef.current) return;
                   setError("");
                   void prepareVoicePlayback().catch(() => undefined);
                   setVoiceConversationOpen(true);
                 }}
-                disabled={submitting || voiceConversationOpen}
+                disabled={submitting || voiceConversationOpen || speakingReply}
                 aria-label={content.conversation}
                 title={content.conversation}
               >

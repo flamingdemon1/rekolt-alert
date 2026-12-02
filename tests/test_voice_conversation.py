@@ -1140,6 +1140,53 @@ def test_image_analysis_is_multimodal_and_preliminary() -> None:
     assert "Never prescribe" in safe_prompt
 
 
+@pytest.mark.parametrize("retry_still_has_english", [False, True])
+def test_image_reply_keeps_suggestions_in_selected_morisien(
+    retry_still_has_english: bool,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    morisien_action = "Lave enn karot ar delo prop, apre gete si li mou."
+    english_actions = [
+        "Gently wash one carrot with clean water and inspect it.",
+        "Check for softness or bad smell.",
+        "Store roots in a cool, dry, ventilated place.",
+        "Monitor plants and note any spread.",
+    ]
+    payload = {
+        "meaning_for_analysis_en": "The carrots look like this.",
+        "assistant_reply_en": "I see dark spots on the ends of the carrots.",
+        "reply_text": "Mo trouv bann tas nwar lor bout bann karot.",
+        "reply_language": "mfe",
+        "recommended_actions": english_actions,
+    }
+    retry_actions = [morisien_action]
+    if retry_still_has_english:
+        retry_actions.extend(english_actions)
+    client = QueuedMultimodalClient(json.dumps(payload))
+    generate = client.generate_multimodal_text
+
+    def generate_with_retry_payload(**kwargs):
+        if client.calls:
+            client.response = json.dumps(
+                {**payload, "recommended_actions": retry_actions}
+            )
+        return generate(**kwargs)
+
+    monkeypatch.setattr(client, "generate_multimodal_text", generate_with_retry_payload)
+    service = ImageAnalysisService(client=client, store=InMemoryConversationStore())
+
+    result = service.respond(
+        "Li koumsa",
+        images=[(b"\xff\xd8\xffimage", "image/jpeg")],
+        language="mfe",
+    )
+
+    assert result.reply_text == payload["reply_text"]
+    assert result.recommended_actions == (morisien_action,)
+    assert len(client.calls) == 2
+    assert "STRICT LANGUAGE RETRY" in client.calls[1]["prompt"]
+
+
 def test_language_routes_are_mounted() -> None:
     """Frontend developers receive stable endpoint names."""
 

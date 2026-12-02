@@ -754,10 +754,11 @@ export async function speakMorisien(
   await playAudioBlob(audio, signal);
 }
 
-/** Speak an English reply and keep cancellation tied to the voice session. */
-export async function speakEnglish(
+/** Speak with the browser when a hosted or local neural voice is unavailable. */
+export async function speakBrowserReply(
   text: string,
   signal?: AbortSignal,
+  locale: "en-GB" | "fr-FR" = "en-GB",
 ) {
   if (!("speechSynthesis" in window)) {
     throw new Error("This browser cannot play an English voice reply.");
@@ -766,8 +767,20 @@ export async function speakEnglish(
 
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "en-GB";
-  utterance.rate = 0.96;
+  const languagePrefix = locale.slice(0, 2).toLowerCase();
+  const matchingVoices = window.speechSynthesis
+    .getVoices()
+    .filter((voice) => voice.lang.slice(0, 2).toLowerCase() === languagePrefix);
+  const isNaturalVoice = (voice: SpeechSynthesisVoice) =>
+    /\b(?:natural|neural|enhanced|premium)\b/i.test(voice.name);
+  const isPreferredLocale = (voice: SpeechSynthesisVoice) =>
+    voice.lang.toLowerCase() === locale.toLowerCase();
+  const selectedVoice =
+    matchingVoices.find((voice) => isPreferredLocale(voice) && isNaturalVoice(voice)) ??
+    matchingVoices.find(isNaturalVoice) ??
+    matchingVoices.find(isPreferredLocale);
+  if (selectedVoice) utterance.voice = selectedVoice;
+  utterance.lang = selectedVoice?.lang ?? locale;
 
   return new Promise<void>((resolve, reject) => {
     const cleanup = () => {
@@ -789,6 +802,22 @@ export async function speakEnglish(
     };
     window.speechSynthesis.speak(utterance);
   });
+}
+
+/** Use the backend's neural English voice when installed. */
+export async function speakEnglish(text: string, signal?: AbortSignal) {
+  const response = await fetch(`${apiBaseUrl()}/api/v1/language/speech/english`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+    signal,
+  });
+  if (response.status === 503 || response.status === 404) {
+    await speakBrowserReply(text, signal);
+    return;
+  }
+  if (!response.ok) throw new Error(await readApiError(response));
+  await playAudioBlob(await response.blob(), signal);
 }
 
 /** Speak in the same language selected for this conversation. */
