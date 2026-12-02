@@ -1,0 +1,17 @@
+{
+  "name": "rekolt-alert-staging",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-05-15",
+  "compatibility_flags": [
+    "nodejs_compat"
+  ],
+  "workers_dev": true,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "rekolt-shop-staging",
+      "database_id": "4e1396a4-f4cd-4b97-bc20-68e39f3b51b9",
+      "migrations_dir": "drizzle"
+    }
+  ]
+}
