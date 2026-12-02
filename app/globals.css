@@ -124,21 +124,43 @@ a {
 }
 
 .site-header {
-  --header-gutter: max(36px, calc((100% - 1400px) / 2));
+  --header-inset: clamp(12px, 2vw, 28px);
   position: fixed;
-  inset: 0 0 auto;
+  inset: 10px var(--header-inset) auto;
   z-index: 40;
   display: flex;
-  min-height: 94px;
+  max-width: 1440px;
+  min-height: 70px;
   align-items: center;
   justify-content: space-between;
-  gap: 28px;
-  padding-inline: var(--header-gutter);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(2, 43, 28, 0.93);
-  box-shadow: 0 4px 18px rgba(2, 43, 28, 0.12);
-  color: white;
-  backdrop-filter: blur(14px);
+  gap: 24px;
+  margin-inline: auto;
+  padding-inline: clamp(14px, 2vw, 26px);
+  border: 1px solid rgba(255, 255, 255, 0.54);
+  border-radius: 22px;
+  background: #eaf5ed;
+  box-shadow: 0 5px 21px rgba(16, 37, 27, 0.10);
+  color: var(--forest-deep);
+}
+
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .site-header {
+    background: linear-gradient(
+      115deg,
+      rgba(243, 251, 245, 0.70),
+      rgba(222, 246, 230, 0.60)
+    );
+    -webkit-backdrop-filter: blur(18px) saturate(120%);
+    backdrop-filter: blur(18px) saturate(120%);
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .site-header {
+    background: #eaf5ed;
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 .brand {
@@ -173,8 +195,8 @@ a {
 
 .desktop-navigation a {
   position: relative;
-  padding: 36px 0 31px;
-  color: rgba(255, 255, 255, 0.76);
+  padding: 17px 0 15px;
+  color: #234333;
   font-size: 0.9rem;
   font-weight: 700;
   white-space: nowrap;
@@ -184,10 +206,11 @@ a {
 .desktop-navigation a::after {
   position: absolute;
   right: 0;
-  bottom: -1px;
+  bottom: 7px;
   left: 0;
   height: 2px;
-  background: var(--yellow);
+  border-radius: 2px;
+  background: var(--green);
   content: "";
   opacity: 0;
   transform: scaleX(0.35);
@@ -198,7 +221,7 @@ a {
 
 .desktop-navigation a:hover,
 .desktop-navigation a.active {
-  color: white;
+  color: var(--forest-deep);
 }
 
 .desktop-navigation a:hover::after,
@@ -218,10 +241,9 @@ a {
   align-items: center;
   gap: 4px;
   padding: 5px 8px 5px 5px;
-  border: 1px solid rgba(255, 255, 255, 0.26);
+  border: 1px solid rgba(6, 60, 40, 0.16);
   border-radius: 14px;
-  background: rgba(7, 51, 34, 0.22);
-  backdrop-filter: blur(14px);
+  background: rgba(255, 255, 255, 0.20);
 }
 
 .language-switch button {
@@ -229,15 +251,15 @@ a {
   padding: 8px 9px;
   border-radius: 9px;
   background: transparent;
-  color: rgba(255, 255, 255, 0.66);
+  color: #234333;
   cursor: pointer;
   font-size: 0.76rem;
   font-weight: 800;
 }
 
 .language-switch button.selected {
-  background: rgba(255, 255, 255, 0.16);
-  color: white;
+  background: rgba(22, 115, 78, 0.13);
+  color: var(--forest-deep);
 }
 
 .mobile-menu-button {
@@ -245,41 +267,40 @@ a {
   width: 42px;
   height: 42px;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.25);
+  border: 1px solid rgba(6, 60, 40, 0.16);
   border-radius: 13px;
-  background: rgba(7, 51, 34, 0.3);
-  color: white;
+  background: rgba(255, 255, 255, 0.20);
+  color: var(--forest-deep);
   cursor: pointer;
 }
 
 .mobile-navigation {
   position: absolute;
   top: calc(100% + 6px);
-  right: var(--header-gutter);
+  right: 0;
   display: grid;
   width: min(310px, calc(100vw - 40px));
   max-height: calc(100dvh - 110px);
   overflow-y: auto;
   gap: 4px;
   padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+  border: 1px solid rgba(6, 60, 40, 0.12);
   border-radius: 18px;
-  background: rgba(2, 43, 28, 0.94);
-  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.3);
-  backdrop-filter: blur(18px);
+  background: #f1f8f3;
+  box-shadow: 0 12px 34px rgba(16, 37, 27, 0.16);
 }
 
 .mobile-navigation a {
   padding: 11px 12px;
   border-radius: 10px;
-  color: rgba(255, 255, 255, 0.82);
+  color: #234333;
   font-size: 0.92rem;
   font-weight: 700;
 }
 
 .mobile-navigation a:hover {
-  background: rgba(255, 255, 255, 0.08);
-  color: white;
+  background: rgba(22, 115, 78, 0.09);
+  color: var(--forest-deep);
 }
 
 /* Hero */
@@ -5272,8 +5293,10 @@ a {
   }
 
   .site-header {
-    --header-gutter: 18px;
-    min-height: 76px;
+    top: 8px;
+    min-height: 60px;
+    gap: 12px;
+    border-radius: 17px;
   }
 
   .brand {
