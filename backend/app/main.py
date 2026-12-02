@@ -6,16 +6,17 @@ from contextlib import asynccontextmanager
 from html import escape
 from pathlib import Path
 
+from backend.app.api.health import router as health_router
+from backend.app.api.language import router as language_router
+from backend.app.api.language import warm_language_models
+from backend.app.tools.weather_tool import GeoWeatherEngine
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from pydantic import BaseModel
 
-from backend.app.api.health import router as health_router
-from backend.app.api.language import router as language_router
-from backend.app.api.language import warm_language_models
+from backend.app.api.soil import router as soil_router
 from backend.app.config import settings
-from backend.app.tools.weather_tool import GeoWeatherEngine
 
 
 @asynccontextmanager
@@ -40,6 +41,7 @@ app.add_middleware(
 )
 app.include_router(health_router, prefix=settings.API_V1_STR)
 app.include_router(language_router, prefix=settings.API_V1_STR)
+app.include_router(soil_router, prefix=settings.API_V1_STR)
 
 weather_engine = GeoWeatherEngine()
 _VOICE_TEST_PAGE = (
@@ -61,8 +63,8 @@ if settings.APP_ENV.casefold() == "development":
             if origin.startswith(("http://localhost:", "http://127.0.0.1:"))
         )
         return (
-            "<!doctype html><html lang=en><title>Rékolt Alert</title>"
-            "<h1>Rékolt Alert backend is running</h1>"
+            "<!doctype html><html lang=en><title>R�kolt Alert</title>"
+            "<h1>R�kolt Alert backend is running</h1>"
             "<p>Open Dokter Plant on the port printed by npm run dev.</p>"
             f"<ul>{links}</ul>"
             '<p><a href="/api/v1/health">Backend health</a></p></html>'

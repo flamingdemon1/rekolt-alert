@@ -1,0 +1,30 @@
+.page {
+  max-width: 68rem;
+  min-height: 56vh;
+  margin: 0 auto;
+  padding: clamp(1.25rem, 5vw, 4rem);
+}
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+.heading h1 { margin: .35rem 0; font-size: clamp(2rem, 5vw, 3.5rem); }
+.heading button, .badge {
+  width: fit-content;
+  border: 1px solid currentColor;
+  border-radius: .6rem;
+  padding: .45rem .85rem;
+}
+.heading button:disabled { opacity: .55; }
+.grid { display: grid; grid-template-columns: minmax(14rem, 1fr) minmax(17rem, 2fr); gap: 1rem; }
+.card { min-width: 0; border: 1px solid color-mix(in srgb, currentColor 22%, transparent); border-radius: 1rem; padding: 1.25rem; }
+.value { display: block; font-size: 3.75rem; line-height: 1.2; margin-block: .3rem; }
+.history { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.history th, .history td { text-align: left; padding: .55rem .25rem; border-bottom: 1px solid color-mix(in srgb, currentColor 18%, transparent); }
+.history td:last-child { width: 45%; white-space: nowrap; }
+.bar { display: inline-block; height: .5rem; margin-right: .4rem; border-radius: 1rem; background: #41845b; }
+@media (max-width: 44rem) { .grid { grid-template-columns: 1fr; } }
