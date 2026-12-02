@@ -6,9 +6,8 @@ import base64
 import binascii
 from functools import lru_cache
 
-from starlette.concurrency import run_in_threadpool
-
 from fastapi import APIRouter, HTTPException, Request, Response, status
+from starlette.concurrency import run_in_threadpool
 
 from backend.app.config import settings
 from backend.app.prompts.translation_prompts import LanguageCode
@@ -30,6 +29,7 @@ from backend.app.services.conversation_service import (
     VoiceConversationService,
     resolve_conversation_language,
 )
+from backend.app.services.english_tts import EnglishSpeechUnavailable, EnglishTTSService
 from backend.app.services.gemma_client import GoogleGemmaClient
 from backend.app.services.image_analysis_service import ImageAnalysisService
 from backend.app.services.myt_client import MytClient
@@ -41,6 +41,7 @@ router = APIRouter(prefix="/language", tags=["Language"])
 
 _asr_service = MorisienASRService()
 _tts_service = MorisienTTSService()
+_english_tts_service = EnglishTTSService()
 _conversation_store = InMemoryConversationStore()
 
 
@@ -227,6 +228,26 @@ def synthesize_morisien(payload: SpeechRequest) -> Response:
             detail=str(error),
         ) from error
 
+    return Response(
+        content=wav_bytes,
+        media_type="audio/wav",
+        headers={"Cache-Control": "no-store"},
+    )
+
+
+@router.post(
+    "/speech/english",
+    response_class=Response,
+    responses={200: {"content": {"audio/wav": {}}}},
+    summary="Generate English speech with the local neural voice",
+)
+def synthesize_english(payload: SpeechRequest) -> Response:
+    try:
+        wav_bytes = _english_tts_service.synthesize_wav(payload.text)
+    except EnglishSpeechUnavailable as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
     return Response(
         content=wav_bytes,
         media_type="audio/wav",

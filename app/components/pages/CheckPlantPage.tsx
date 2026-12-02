@@ -23,6 +23,7 @@ import {
   isAbortError,
   microphoneErrorMessage,
   prepareVoicePlayback,
+  speakBrowserReply,
   speakEnglish,
   speakMorisien,
   startManualSpeechRecording,
@@ -322,7 +323,7 @@ export function CheckPlantPage() {
     replyLanguage: ConversationLanguage,
   ) => {
     if (replyPlaybackRef.current || voiceConversationOpen) return;
-    if (replyLanguage !== "mfe" && !("speechSynthesis" in window)) {
+    if (replyLanguage === "fr" && !("speechSynthesis" in window)) {
       setError(content.voiceUnsupported);
       return;
     }
@@ -334,12 +335,11 @@ export function CheckPlantPage() {
       if (replyLanguage === "mfe") {
         await prepareVoicePlayback();
         await speakMorisien(text, controller.signal);
+      } else if (replyLanguage === "en") {
+        await prepareVoicePlayback().catch(() => undefined);
+        await speakEnglish(text, controller.signal);
       } else {
-        await speakEnglish(
-          text,
-          controller.signal,
-          replyLanguage === "fr" ? "fr-FR" : "en-GB",
-        );
+        await speakBrowserReply(text, controller.signal, "fr-FR");
       }
     } catch (speechError) {
       if (!controller.signal.aborted) {

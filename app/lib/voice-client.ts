@@ -754,8 +754,8 @@ export async function speakMorisien(
   await playAudioBlob(audio, signal);
 }
 
-/** Speak an English or French reply and await playback completion. */
-export async function speakEnglish(
+/** Speak with the browser when a hosted or local neural voice is unavailable. */
+export async function speakBrowserReply(
   text: string,
   signal?: AbortSignal,
   locale: "en-GB" | "fr-FR" = "en-GB",
@@ -802,6 +802,22 @@ export async function speakEnglish(
     };
     window.speechSynthesis.speak(utterance);
   });
+}
+
+/** Use the backend's neural English voice when installed. */
+export async function speakEnglish(text: string, signal?: AbortSignal) {
+  const response = await fetch(`${apiBaseUrl()}/api/v1/language/speech/english`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ text }),
+    signal,
+  });
+  if (response.status === 503 || response.status === 404) {
+    await speakBrowserReply(text, signal);
+    return;
+  }
+  if (!response.ok) throw new Error(await readApiError(response));
+  await playAudioBlob(await response.blob(), signal);
 }
 
 /** Speak in the same language selected for this conversation. */

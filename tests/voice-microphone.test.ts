@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   microphoneErrorMessage,
-  speakEnglish,
+  speakBrowserReply,
   startManualSpeechRecording,
 } from "../app/lib/voice-client";
 
@@ -96,8 +96,8 @@ test("speech prefers a natural voice in the requested language", async () => {
     value: class extends EventTarget {},
   });
   try {
-    await speakEnglish("Check the leaves.");
-    await speakEnglish("V�rifiez les feuilles.", undefined, "fr-FR");
+    await speakBrowserReply("Check the leaves.");
+    await speakBrowserReply("V�rifiez les feuilles.", undefined, "fr-FR");
     assert.equal(spoken[0]?.voice, english);
     assert.equal(spoken[0]?.lang, "en-US");
     assert.equal(spoken[1]?.voice, french);
