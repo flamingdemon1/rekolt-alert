@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     GEMMA_MODEL_NAME: str = "gemma-4-26b-a4b-it"
     GEMMA_FALLBACK_MODEL_NAME: str = "gemma-4-31b-it"
     CONVERSATION_FALLBACK_MODEL: str = "gemini-3.1-flash-lite"
+    SOIL_ORDS_BASE_URL: str = ""
+    SOIL_ORDS_CLIENT_ID: str = ""
+    SOIL_ORDS_CLIENT_SECRET: SecretStr | None = None
     MAX_UPLOAD_MB: int = 10
     CORS_ORIGINS: str = (
         "http://localhost:3000,http://127.0.0.1:3000,"
