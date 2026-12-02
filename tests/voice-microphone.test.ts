@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   microphoneErrorMessage,
+  speakEnglish,
   startManualSpeechRecording,
 } from "../app/lib/voice-client";
 
@@ -68,6 +69,45 @@ test("microphone permission denial is clear and leaves no pending request", asyn
     );
   } finally {
     restore();
+  }
+});
+
+test("speech prefers a natural voice in the requested language", async () => {
+  const restore = installBrowserMocks({});
+  const utteranceDescriptor = Object.getOwnPropertyDescriptor(
+    globalThis,
+    "SpeechSynthesisUtterance",
+  );
+  const english = { name: "Natural English", lang: "en-US" };
+  const french = { name: "Natural French", lang: "fr-FR" };
+  const spoken: SpeechSynthesisUtterance[] = [];
+  Object.defineProperty(window, "speechSynthesis", {
+    value: {
+      cancel() {},
+      getVoices: () => [{ name: "Basic UK", lang: "en-GB" }, french, english],
+      speak(utterance: SpeechSynthesisUtterance) {
+        spoken.push(utterance);
+        utterance.onend?.call(utterance, new Event("end") as SpeechSynthesisEvent);
+      },
+    },
+  });
+  Object.defineProperty(globalThis, "SpeechSynthesisUtterance", {
+    configurable: true,
+    value: class extends EventTarget {},
+  });
+  try {
+    await speakEnglish("Check the leaves.");
+    await speakEnglish("V�rifiez les feuilles.", undefined, "fr-FR");
+    assert.equal(spoken[0]?.voice, english);
+    assert.equal(spoken[0]?.lang, "en-US");
+    assert.equal(spoken[1]?.voice, french);
+  } finally {
+    restore();
+    if (utteranceDescriptor) {
+      Object.defineProperty(globalThis, "SpeechSynthesisUtterance", utteranceDescriptor);
+    } else {
+      Reflect.deleteProperty(globalThis, "SpeechSynthesisUtterance");
+    }
   }
 });
 

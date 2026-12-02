@@ -767,8 +767,20 @@ export async function speakEnglish(
 
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = locale;
-  utterance.rate = 0.96;
+  const languagePrefix = locale.slice(0, 2).toLowerCase();
+  const matchingVoices = window.speechSynthesis
+    .getVoices()
+    .filter((voice) => voice.lang.slice(0, 2).toLowerCase() === languagePrefix);
+  const isNaturalVoice = (voice: SpeechSynthesisVoice) =>
+    /\b(?:natural|neural|enhanced|premium)\b/i.test(voice.name);
+  const isPreferredLocale = (voice: SpeechSynthesisVoice) =>
+    voice.lang.toLowerCase() === locale.toLowerCase();
+  const selectedVoice =
+    matchingVoices.find((voice) => isPreferredLocale(voice) && isNaturalVoice(voice)) ??
+    matchingVoices.find(isNaturalVoice) ??
+    matchingVoices.find(isPreferredLocale);
+  if (selectedVoice) utterance.voice = selectedVoice;
+  utterance.lang = selectedVoice?.lang ?? locale;
 
   return new Promise<void>((resolve, reject) => {
     const cleanup = () => {
