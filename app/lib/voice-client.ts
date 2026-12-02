@@ -754,10 +754,11 @@ export async function speakMorisien(
   await playAudioBlob(audio, signal);
 }
 
-/** Speak an English reply and keep cancellation tied to the voice session. */
+/** Speak an English or French reply and await playback completion. */
 export async function speakEnglish(
   text: string,
   signal?: AbortSignal,
+  locale: "en-GB" | "fr-FR" = "en-GB",
 ) {
   if (!("speechSynthesis" in window)) {
     throw new Error("This browser cannot play an English voice reply.");
@@ -766,7 +767,7 @@ export async function speakEnglish(
 
   window.speechSynthesis.cancel();
   const utterance = new SpeechSynthesisUtterance(text);
-  utterance.lang = "en-GB";
+  utterance.lang = locale;
   utterance.rate = 0.96;
 
   return new Promise<void>((resolve, reject) => {

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import re
 from dataclasses import dataclass
 from typing import Any, Protocol
 
@@ -72,6 +73,28 @@ def _string_list(payload: dict[str, Any], key: str) -> tuple[str, ...]:
     ):
         raise RuntimeError(f"Gemma image response has invalid {key}")
     return tuple(dict.fromkeys(item.strip() for item in value if item.strip()))
+
+
+_ENGLISH_IMAGE_INSTRUCTION = re.compile(
+    r"^(?:(?:gently|carefully)\s+)?"
+    r"(?:wash|rinse|check|inspect|discard|remove|store|monitor|keep|avoid|look|watch)"
+    r"\s+(?:for|if|the|one|any|damaged|affected|roots?|plants?|leaves?|"
+    r"carrots?|it|them|in|using|with)\b",
+    re.IGNORECASE,
+)
+
+
+def _image_text_matches_language(
+    text: str,
+    language: ConversationLanguageCode,
+) -> bool:
+    for part in re.split(r"(?<=[.!?])\s+|\n", text):
+        part = part.strip(" *#-\t")
+        if not response_matches_language(part, language):
+            return False
+        if language == "mfe" and _ENGLISH_IMAGE_INSTRUCTION.match(part):
+            return False
+    return True
 
 
 class ImageAnalysisService:
@@ -165,7 +188,13 @@ class ImageAnalysisService:
             VoiceConversationService._reply_language(payload, language)
         except RuntimeError:
             language_ok = False
-        if not response_matches_language(reply_text, language):
+        if not _image_text_matches_language(reply_text, language):
+            language_ok = False
+        recommended_actions = _string_list(payload, "recommended_actions")
+        if any(
+            not _image_text_matches_language(action, language)
+            for action in recommended_actions
+        ):
             language_ok = False
         product_request = is_product_request(cleaned)
         if not language_ok and not product_request:
@@ -179,10 +208,11 @@ class ImageAnalysisService:
                 assistant_reply_en if language == "en" else VoiceConversationService._required_text(payload, "reply_text")
             )
             VoiceConversationService._reply_language(payload, language)
-            if not response_matches_language(reply_text, language):
+            if not _image_text_matches_language(reply_text, language):
                 raise RuntimeError(
                     "Gemma image reply language did not match the farmer"
                 )
+            recommended_actions = _string_list(payload, "recommended_actions")
         selected_products: tuple[ShopProductContext, ...] = ()
         if product_request:
             recommended_ids = VoiceConversationService._recommended_product_ids(
@@ -200,8 +230,17 @@ class ImageAnalysisService:
                 language=language,
                 products=selected_products,
             )
+        recommended_actions = tuple(
+            action
+            for action in recommended_actions
+            if _image_text_matches_language(action, language)
+        )
         if language == "mfe":
             reply_text = normalize_morisien_generated_text(reply_text)
+            recommended_actions = tuple(
+                normalize_morisien_generated_text(action)
+                for action in recommended_actions
+            )
         farmer_message_en = str(
             payload.get("meaning_for_analysis_en") or cleaned
         ).strip()
@@ -219,10 +258,6 @@ class ImageAnalysisService:
         missing_information = _string_list(
             payload,
             "missing_information",
-        )
-        recommended_actions = _string_list(
-            payload,
-            "recommended_actions",
         )
         warnings = _string_list(payload, "warnings")
 

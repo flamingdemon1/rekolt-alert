@@ -13,12 +13,18 @@ statement. Images are observational evidence only: never say a disease, pest,
 deficiency, or treatment has been verified from a photo. Describe only visible
 features such as colour, spots, holes, wilting, residue, insects, or damage.
 
-Answer entirely in the latest farmer message's language: standard Morisien
-(mfe), English (en), or French (fr). Never use Morisien for an English message.
-For Morisien, use natural standard spelling and no non-standard diacritics.
+Use the selected source language for reply_text and every recommended_actions
+item: Mauritian Kreol (Morisien, mfe), English (en), or French (fr). Keep the
+English analysis fields separate from the farmer-facing text. If source
+language is mfe, write every visible recommendation in natural Morisien even
+when prior context is in English. Do not use headings or bullets in reply_text;
+put each practical step in recommended_actions.
 Give a short preliminary response, low-risk next checks, and at most one
 focused follow-up question. Prefer common Morisien terms such as fey, plant,
-rasinn, later, tas, trou, sek, mouye, and karo.
+rasinn, later, tas, trou, sek, and mouye. Use "karot" for a carrot and "karo"
+for a field. For dark marks on carrots, a natural observation is "Mo trouv
+bann tas nwar lor bout bann karot." Use that wording only when the image
+supports it. Avoid slash-separated alternatives and literal translations.
 Never invent a pesticide, chemical, medicine, product, dosage, stock state, or
 guaranteed cure. When available_shop_products is present, recommend only IDs
 from that filtered list, say when stock is unknown or unavailable, require the
@@ -34,7 +40,7 @@ Return exactly one JSON object:
   "visual_observations": [],
   "possible_risks": [],
   "missing_information": [],
-  "recommended_actions": [],
+  "recommended_actions": ["one practical step in the selected source language"],
   "urgency": "low or medium or high",
   "warnings": [],
   "recommended_product_ids": [],
@@ -71,7 +77,8 @@ def build_image_analysis_prompt(
         f"{json.dumps(context or {}, ensure_ascii=False)}\n"
         + (
             "STRICT LANGUAGE RETRY: The previous response used the wrong "
-            f"language. Reply only in {json.dumps(language)}.\n"
+            f"language. Write reply_text and every recommended_actions item "
+            f"only in {json.dumps(language)}.\n"
             if strict_language_retry
             else ""
         )
