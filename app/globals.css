@@ -124,20 +124,21 @@ a {
 }
 
 .site-header {
-  position: absolute;
-  top: 0;
-  right: 0;
-  left: 0;
+  --header-gutter: max(36px, calc((100% - 1400px) / 2));
+  position: fixed;
+  inset: 0 0 auto;
   z-index: 40;
   display: flex;
-  width: min(1400px, calc(100% - 72px));
   min-height: 94px;
   align-items: center;
   justify-content: space-between;
   gap: 28px;
-  margin: 0 auto;
+  padding-inline: var(--header-gutter);
   border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(2, 43, 28, 0.93);
+  box-shadow: 0 4px 18px rgba(2, 43, 28, 0.12);
   color: white;
+  backdrop-filter: blur(14px);
 }
 
 .brand {
@@ -253,10 +254,12 @@ a {
 
 .mobile-navigation {
   position: absolute;
-  top: 82px;
-  right: 0;
+  top: calc(100% + 6px);
+  right: var(--header-gutter);
   display: grid;
   width: min(310px, calc(100vw - 40px));
+  max-height: calc(100dvh - 110px);
+  overflow-y: auto;
   gap: 4px;
   padding: 16px;
   border: 1px solid rgba(255, 255, 255, 0.16);
@@ -1343,10 +1346,6 @@ a {
   background: var(--forest-deep);
 }
 
-.inner-page-header .site-header {
-  position: absolute;
-}
-
 .inner-page-hero {
   position: relative;
   overflow: hidden;
@@ -2017,11 +2016,6 @@ a {
   z-index: 30;
   height: 94px;
   background: var(--forest-deep);
-}
-
-.shop-auth-header .site-header,
-.shop-catalogue-header .site-header {
-  position: absolute;
 }
 
 .shop-auth-shell {
@@ -5274,11 +5268,11 @@ a {
 /* Mobile */
 @media (max-width: 760px) {
   html {
-    scroll-padding-top: 70px;
+    scroll-padding-top: 84px;
   }
 
   .site-header {
-    width: calc(100% - 36px);
+    --header-gutter: 18px;
     min-height: 76px;
   }
 
