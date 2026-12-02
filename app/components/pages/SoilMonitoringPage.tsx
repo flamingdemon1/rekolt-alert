@@ -18,7 +18,12 @@ const labels = {
     reading: "Reading", minimum: "Lowest pH", maximum: "Highest pH",
     count: "Readings shown", filter: "Show readings", export: "Export CSV",
     auto: "Auto-refresh every 15 s", oldest: "Oldest", newest: "Newest",
-    selected: "Selected reading", scale: "pH scale", updated: "Last checked",
+    selected: "Selected reading", current: "Current pH", back: "Back to latest",
+    scale: "pH scale", updated: "Last checked", save: "Save reading", edit: "Edit label",
+    saved: "Saved readings", savedHere: "Saved in this browser", name: "Reading name",
+    crop: "Crop or group", optional: "Optional", soil: "Soil", carrot: "Carrot",
+    potato: "Potato", allGroups: "All groups", cancel: "Cancel", remove: "Remove",
+    noSaved: "No saved readings in this group.", saveError: "Could not save in this browser.",
   },
   mfe: {
     title: "Swiv pH later", plot: "Karo 1", simulated: "Mezir simile",
@@ -30,12 +35,40 @@ const labels = {
     reading: "Mezir", minimum: "pH pli ba", maximum: "pH pli ot",
     count: "Kantite mezir", filter: "Montre bann mezir", export: "Telesarz CSV",
     auto: "Rafresi sak 15 segonn", oldest: "Pli vie", newest: "Pli resan",
-    selected: "Mezir swazir", scale: "Lesel pH", updated: "Dernie verifikasion",
+    selected: "Mezir swazir", current: "pH swazir", back: "Retourn lor dernie mezir",
+    scale: "Lesel pH", updated: "Dernie verifikasion", save: "Anrezistre mezir", edit: "Sanz nom",
+    saved: "Mezir anrezistre", savedHere: "Anrezistre dan sa navigater-la", name: "Nom mezir",
+    crop: "Plant ouswa group", optional: "Opsionel", soil: "Later", carrot: "Karot",
+    potato: "Pomdeter", allGroups: "Tou group", cancel: "Anile", remove: "Tire",
+    noSaved: "Pena mezir anrezistre dan sa group-la.", saveError: "Pa finn kapav anrezistre.",
   },
 };
 
 type Reading = { event_id: string; ph: number; received_at: string | null };
 type History = { mode: "oracle" | "sample"; readings: Reading[] };
+type ViewedReading = { reading: Reading; mode: History["mode"] };
+type ReadingLabel = { name: string; crop: string };
+type SavedReading = ViewedReading & ReadingLabel;
+
+const savedKey = "rekolt.soil.saved-readings.v1";
+const readingKey = ({ reading, mode }: ViewedReading) => mode + ":" + reading.event_id;
+
+function loadSavedReadings(): SavedReading[] {
+  try {
+    const data = JSON.parse(window.localStorage.getItem(savedKey) ?? "[]");
+    if (!Array.isArray(data)) return [];
+    return data.filter((item) =>
+      (item?.mode === "oracle" || item?.mode === "sample") &&
+      typeof item.name === "string" && typeof item.crop === "string" &&
+      typeof item.reading?.event_id === "string" &&
+      Number.isFinite(item.reading.ph) && item.reading.ph >= 0 && item.reading.ph <= 14 &&
+      (item.reading.received_at === null ||
+        (typeof item.reading.received_at === "string" && Number.isFinite(Date.parse(item.reading.received_at)))),
+    );
+  } catch {
+    return [];
+  }
+}
 
 const axis = [14, 10.5, 7, 3.5, 0];
 const pointX = (index: number, total: number) =>
@@ -129,7 +162,15 @@ export function SoilMonitoringPage() {
   const [lastChecked, setLastChecked] = useState<Date | null>(null);
   const [limit, setLimit] = useState(10);
   const [auto, setAuto] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [viewed, setViewed] = useState<ViewedReading | null>(null);
+  const [saved, setSaved] = useState<SavedReading[]>([]);
+  const [labelDraft, setLabelDraft] = useState<ReadingLabel | null>(null);
+  const [savedGroup, setSavedGroup] = useState("");
+  const [storageError, setStorageError] = useState(false);
+
+  useEffect(() => {
+    setSaved(loadSavedReadings());
+  }, []);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -167,9 +208,51 @@ export function SoilMonitoringPage() {
 
   const readings = result?.readings.slice(0, limit) ?? [];
   const latest = readings[0];
-  const selected = readings.find((reading) => reading.event_id === selectedId) ?? latest;
+  const current = viewed ?? (latest && result ? { reading: latest, mode: result.mode } : null);
+  const selected = current?.reading;
+  const mode = result?.mode ?? viewed?.mode ?? "sample";
+  const currentLabel = current && saved.find((item) => readingKey(item) === readingKey(current));
+  const savedGroups = Array.from(new Set(saved.map((item) => item.crop))).sort();
+  const activeGroup = savedGroups.includes(savedGroup) ? savedGroup : "";
+  const savedList = activeGroup ? saved.filter((item) => item.crop === activeGroup) : saved;
   const chronological = [...readings].reverse();
   const values = readings.map((reading) => reading.ph);
+
+  function showReading(reading: Reading, mode: History["mode"]) {
+    setViewed({ reading, mode });
+    setLabelDraft(null);
+    setStorageError(false);
+  }
+
+  function storeReadings(items: SavedReading[]) {
+    try {
+      window.localStorage.setItem(savedKey, JSON.stringify(items));
+      setSaved(items);
+      setStorageError(false);
+      return true;
+    } catch {
+      setStorageError(true);
+      return false;
+    }
+  }
+
+  function saveCurrentReading() {
+    if (!current || !labelDraft) return;
+    const enteredCrop = labelDraft.crop.trim();
+    const crop = savedGroups.find((group) =>
+      group.toLocaleLowerCase() === enteredCrop.toLocaleLowerCase(),
+    ) ?? (enteredCrop || copy.soil);
+    let name = labelDraft.name.trim();
+    if (!name) {
+      const base = crop + " " + copy.reading.toLocaleLowerCase();
+      const names = new Set(saved.map((item) => item.name.toLocaleLowerCase()));
+      let index = 1;
+      while (names.has((base + " " + index).toLocaleLowerCase())) index++;
+      name = base + " " + index;
+    }
+    const others = saved.filter((item) => readingKey(item) !== readingKey(current));
+    if (storeReadings([{ ...current, name, crop }, ...others])) setLabelDraft(null);
+  }
 
   return (
     <>
@@ -196,11 +279,11 @@ export function SoilMonitoringPage() {
           {error && <p role="status" className={styles.notice}>{result ? copy.stale : copy.error}</p>}
           {!result && loading && <p role="status" className={styles.notice}>{copy.loading}</p>}
 
-          {result && (
+          {(result || viewed) && (
             <>
               <div className={styles.controls}>
-                <span className={styles.source} data-mode={result.mode}>
-                  {result.mode === "oracle" ? copy.oracle : copy.samples}
+                <span className={styles.source} data-mode={mode}>
+                  {!result ? copy.savedHere : mode === "oracle" ? copy.oracle : copy.samples}
                 </span>
                 <label className={styles.auto}>
                   <input type="checkbox" checked={auto} onChange={(event) => setAuto(event.target.checked)} />
@@ -210,19 +293,56 @@ export function SoilMonitoringPage() {
 
               <div className={styles.overview}>
                 <section className={styles.latest} aria-labelledby="soil-latest">
-                  <h2 id="soil-latest">{copy.latest}</h2>
-                  {latest ? (
+                  <div className={styles.cardHeading}>
+                    <h2 id="soil-latest">{viewed ? copy.current : copy.latest}</h2>
+                    {viewed && <button type="button" className={styles.secondary} onClick={() => {
+                      setViewed(null);
+                      setLabelDraft(null);
+                      setStorageError(false);
+                    }}>{copy.back}</button>}
+                  </div>
+                  {current && selected ? (
                     <>
-                      <p className={styles.bigValue}>{latest.ph.toFixed(2)} <span>pH</span></p>
-                      {latest.received_at && <time className={styles.timestamp} dateTime={latest.received_at}>
-                        {dateFormatter.format(new Date(latest.received_at))}
+                      <p className={styles.bigValue}>{selected.ph.toFixed(2)} <span>pH</span></p>
+                      {currentLabel && <p className={styles.readingName}>{currentLabel.name} � {currentLabel.crop}</p>}
+                      {selected.received_at && <time className={styles.timestamp} dateTime={selected.received_at}>
+                        {dateFormatter.format(new Date(selected.received_at))}
                       </time>}
+                      {current.mode === "sample" && viewed && (
+                        <p className={styles.muted}>{copy.samples}</p>
+                      )}
                       <div className={styles.scale} aria-label={copy.scale}>
                         <div className={styles.scaleBar}>
-                          <span style={{ left: (latest.ph / 14) * 100 + "%" }} />
+                          <span style={{ left: (selected.ph / 14) * 100 + "%" }} />
                         </div>
                         <div><span>0</span><span>7</span><span>14</span></div>
                       </div>
+                      {labelDraft ? <form className={styles.saveForm} onSubmit={(event) => {
+                        event.preventDefault();
+                        saveCurrentReading();
+                      }}>
+                        <label>{copy.crop}<input list="soil-groups" maxLength={40}
+                          value={labelDraft.crop} placeholder={copy.optional}
+                          onChange={(event) => setLabelDraft({ ...labelDraft, crop: event.target.value })} /></label>
+                        <datalist id="soil-groups">
+                          {[...new Set([copy.soil, copy.carrot, copy.potato, ...savedGroups])].map((group) =>
+                            <option key={group} value={group} />)}
+                        </datalist>
+                        <label>{copy.name}<input maxLength={70} value={labelDraft.name} placeholder={copy.optional}
+                          onChange={(event) => setLabelDraft({ ...labelDraft, name: event.target.value })} /></label>
+                        <div className={styles.saveActions}>
+                          <button className={styles.primary} type="submit">{copy.save}</button>
+                          <button className={styles.secondary} type="button" onClick={() => {
+                            setLabelDraft(null);
+                            setStorageError(false);
+                          }}>{copy.cancel}</button>
+                        </div>
+                      </form> : <button className={styles.secondary} type="button"
+                        onClick={() => {
+                          setViewed(current);
+                          setLabelDraft({ name: currentLabel?.name ?? "", crop: currentLabel?.crop ?? "" });
+                        }}>{currentLabel ? copy.edit : copy.save}</button>}
+                      {storageError && <p role="status" className={styles.notice}>{copy.saveError}</p>}
                     </>
                   ) : <p className={styles.muted}>{copy.empty}</p>}
                 </section>
@@ -250,10 +370,10 @@ export function SoilMonitoringPage() {
                           {chronological.map((reading, index) => (
                             <button type="button" key={reading.event_id} className={styles.point}
                               style={{ left: pointX(index, chronological.length) + "%", top: pointY(reading.ph) + "%" }}
-                              aria-pressed={selected?.event_id === reading.event_id}
+                              aria-pressed={current?.mode === mode && selected?.event_id === reading.event_id}
                               title={reading.ph.toFixed(2) + " pH"}
                               aria-label={copy.reading + " " + (index + 1) + " � " + reading.ph.toFixed(2) + " pH"}
-                              onClick={() => setSelectedId(reading.event_id)} />
+                              onClick={() => showReading(reading, mode)} />
                           ))}
                         </div>
                         <div className={styles.xAxis}><span>{copy.oldest}</span><span>{copy.newest}</span></div>
@@ -279,18 +399,21 @@ export function SoilMonitoringPage() {
                 <div className={styles.cardHeading}>
                   <h2 id="soil-history">{copy.history}</h2>
                   <button className={styles.secondary} type="button" disabled={!readings.length}
-                    onClick={() => exportReadings(readings, result.mode)}>
+                    onClick={() => exportReadings(readings, mode)}>
                     <Download size={17} aria-hidden="true" />{copy.export}
                   </button>
                 </div>
                 {readings.length === 0 ? <p className={styles.muted}>{copy.empty}</p> : (
                   <table className={styles.history}>
-                    <thead><tr><th scope="col">{result.mode === "oracle" ? copy.received : copy.reading}</th><th scope="col">pH</th></tr></thead>
+                    <thead><tr><th scope="col">{mode === "oracle" ? copy.received : copy.reading}</th><th scope="col">pH</th></tr></thead>
                     <tbody>{readings.map((reading, index) => (
                       <tr key={reading.event_id}>
-                        <td>{reading.received_at ? <time dateTime={reading.received_at}>
+                        <td><button className={styles.rowButton} type="button"
+                          aria-pressed={current?.mode === mode && selected?.event_id === reading.event_id}
+                          onClick={() => showReading(reading, mode)}>
+                          {reading.received_at ? <time dateTime={reading.received_at}>
                           {dateFormatter.format(new Date(reading.received_at))}
-                        </time> : index + 1}</td>
+                        </time> : index + 1}</button></td>
                         <td>{reading.ph.toFixed(2)}</td>
                       </tr>
                     ))}</tbody>
@@ -298,6 +421,38 @@ export function SoilMonitoringPage() {
                 )}
               </section>
             </>
+          )}
+          {saved.length > 0 && (
+            <section className={`${styles.card} ${styles.savedCard}`} aria-labelledby="soil-saved">
+              <div className={styles.cardHeading}>
+                <div><h2 id="soil-saved">{copy.saved}</h2><small>{copy.savedHere}</small></div>
+                <label className={styles.filter}>{copy.crop}
+                  <select value={activeGroup} onChange={(event) => setSavedGroup(event.target.value)}>
+                    <option value="">{copy.allGroups}</option>
+                    {savedGroups.map((group) => <option key={group} value={group}>{group}</option>)}
+                  </select>
+                </label>
+              </div>
+              {savedList.length === 0 ? <p className={styles.muted}>{copy.noSaved}</p> : (
+                <ul className={styles.savedList}>
+                  {savedList.map((item) => (
+                    <li key={readingKey(item)}>
+                      <button type="button" className={styles.savedEntry}
+                        onClick={() => showReading(item.reading, item.mode)}>
+                        <span><strong>{item.name}</strong><small>{item.crop}
+                          {item.mode === "sample" && " � " + copy.samples}</small></span>
+                        <strong>{item.reading.ph.toFixed(2)} pH</strong>
+                      </button>
+                      <button className={styles.secondary} type="button"
+                        aria-label={copy.remove + " " + item.name}
+                        onClick={() => storeReadings(saved.filter((entry) => readingKey(entry) !== readingKey(item)))}>
+                        {copy.remove}
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </section>
           )}
         </div>
       </main>
