@@ -15,7 +15,7 @@ from backend.app.prompts.conversation_prompts import (
     ConversationLanguageCode,
     build_conversation_prompt,
 )
-from backend.app.services.crop_reference import latest_crop_reference
+from backend.app.services.crop_reference import crop_reference, latest_crop_reference
 from backend.app.services.gemma_client import TextGenerationClient
 from backend.app.services.language_service import (
     normalize_morisien_generated_text,
@@ -292,7 +292,7 @@ class VoiceConversationService:
             "fr": "fr",
             "french": "fr",
             "francais": "fr",
-            "français": "fr",
+            "fran�ais": "fr",
         }
         normalized = aliases.get(value, requested_language)
         if normalized != requested_language:
@@ -347,7 +347,7 @@ class VoiceConversationService:
                 "in_stock": "en stock",
                 "low_stock": "stock faible",
                 "out_of_stock": "en rupture de stock",
-                "unknown": "stock non enregistré; confirmez la disponibilité",
+                "unknown": "stock non enregistr�; confirmez la disponibilit�",
             },
             "mfe": {
                 "in_stock": "ena an stok",
@@ -378,30 +378,30 @@ class VoiceConversationService:
             return (
                 "problem fongis mansione dan katalog"
                 if language == "mfe"
-                else "problèmes fongiques indiqués dans le catalogue"
+                else "probl�mes fongiques indiqu�s dans le catalogue"
             )
         if "bacter" in source:
             return (
                 "problem bakteri mansione dan katalog"
                 if language == "mfe"
-                else "problèmes bactériens indiqués dans le catalogue"
+                else "probl�mes bact�riens indiqu�s dans le catalogue"
             )
         if any(term in source for term in ("insect", "pest", "aphid")):
             return (
                 "kontrol bebet mansione dan katalog"
                 if language == "mfe"
-                else "lutte contre les insectes indiquée dans le catalogue"
+                else "lutte contre les insectes indiqu�e dans le catalogue"
             )
         if any(term in source for term in ("nutrient", "fertilizer", "soil")):
             return (
                 "nitrision ouswa later mansione dan katalog"
                 if language == "mfe"
-                else "nutrition ou sol indiqués dans le catalogue"
+                else "nutrition ou sol indiqu�s dans le catalogue"
             )
         return (
             "lizaz mansione dan katalog"
             if language == "mfe"
-            else "usage indiqué dans le catalogue"
+            else "usage indiqu� dans le catalogue"
         )
 
     @classmethod
@@ -424,11 +424,11 @@ class VoiceConversationService:
                 )
             if language == "fr":
                 return (
-                    "Commencez par retirer les parties très atteintes et "
+                    "Commencez par retirer les parties tr�s atteintes et "
                     "n'appliquez pas de traitement avant de confirmer le "
-                    "problème. Je n'ai trouvé aucun produit adapté dans notre "
-                    "catalogue actuel. Ajoutez une catégorie appropriée après "
-                    "vérification ou demandez confirmation à un agent agricole."
+                    "probl�me. Je n'ai trouv� aucun produit adapt� dans notre "
+                    "catalogue actuel. Ajoutez une cat�gorie appropri�e apr�s "
+                    "v�rification ou demandez confirmation � un agent agricole."
                 )
             return (
                 "Start by removing badly affected material and avoid applying "
@@ -447,7 +447,7 @@ class VoiceConversationService:
             )
             purpose = cls._product_reason(product, language)
             product_lines.append(
-                f"{display_name} [{product.id}] — {purpose} "
+                f"{display_name} [{product.id}] - {purpose} "
                 f"({cls._stock_label(product, language)})"
             )
         joined = "; ".join(product_lines)
@@ -460,10 +460,10 @@ class VoiceConversationService:
             )
         if language == "fr":
             return (
-                "Commencez par retirer les parties très atteintes et évitez "
+                "Commencez par retirer les parties tr�s atteintes et �vitez "
                 f"l'arrosage par le haut. Notre catalogue contient: {joined}. "
-                "Cela ne confirme pas un diagnostic. Confirmez le problème et "
-                "suivez l'étiquette officielle avant utilisation; ne devinez "
+                "Cela ne confirme pas un diagnostic. Confirmez le probl�me et "
+                "suivez l'�tiquette officielle avant utilisation; ne devinez "
                 "jamais le dosage."
             )
         return (
@@ -497,6 +497,26 @@ class VoiceConversationService:
             raise ValueError("confirmed transcript cannot be empty")
 
         resolved_case_id = self.store.get_or_create(case_id)
+        if language == "mfe" and re.fullmatch(
+            r"(?:ena|pena|pa ena)\s+(?:enn\s+)?voler\s+kot\s+(?:mwa|moi)[.!?]*",
+            cleaned,
+            re.IGNORECASE,
+        ):
+            return ConversationResult(
+                case_id=resolved_case_id,
+                source_language=language,
+                confirmed_transcript=cleaned,
+                meaning_for_analysis_en=(
+                    "The speaker mentions a possible intruder at home."
+                ),
+                reply_text=(
+                    "Si ena enn voler kot ou aster, ouswa ou an danze, "
+                    "apel lapolis lor 999 dan Moris."
+                ),
+                reply_language=language,
+                translation_uncertain_segments=(),
+            )
+
         if re.search(
             r"\bmo\s+(?:fess?|fesses|latet|led[o]?|dodo|vant|lipie|lame|zorey)"
             r"\s+(?:(?:pe|p)\s+)?fer\s*ma+l\b",
@@ -511,6 +531,36 @@ class VoiceConversationService:
                 case_id=resolved_case_id, source_language=language,
                 confirmed_transcript=cleaned, meaning_for_analysis_en="The speaker reports personal pain.",
                 reply_text=redirect[language], reply_language=language, translation_uncertain_segments=(),
+            )
+
+        # https://www.govmu.org/EN/infoservices/comm/Pages/info.aspx
+        if re.fullmatch(
+            r"(?:mo finn bles[e�]|i(?: am|'m) injured|je suis bless[e�]e?)[.!?]*",
+            cleaned,
+            re.IGNORECASE,
+        ):
+            injury_reply = {
+                "mfe": (
+                    "Mo regrete ou finn blese. Si ou bien blese ouswa ou pe perdi "
+                    "boukou disan, apel SAMU lor 114 dan Moris."
+                ),
+                "en": (
+                    "I'm sorry you're hurt. If the injury is serious or you are "
+                    "bleeding heavily, call SAMU on 114 in Mauritius."
+                ),
+                "fr": (
+                    "Je suis d�sol� pour votre blessure. Si elle est grave ou si "
+                    "vous saignez beaucoup, appelez le SAMU au 114 � Maurice."
+                ),
+            }
+            return ConversationResult(
+                case_id=resolved_case_id,
+                source_language=language,
+                confirmed_transcript=cleaned,
+                meaning_for_analysis_en="The speaker reports being injured.",
+                reply_text=injury_reply[language],
+                reply_language=language,
+                translation_uncertain_segments=(),
             )
 
         if _GREETING_ONLY_PATTERN.fullmatch(cleaned):
@@ -557,7 +607,7 @@ class VoiceConversationService:
                 )
             elif language == "fr":
                 reply_text = (
-                    "Je peux vous aider. Décrivez les changements sur la "
+                    "Je peux vous aider. D�crivez les changements sur la "
                     "plante ou envoyez une photo claire."
                 )
             else:
@@ -602,11 +652,15 @@ class VoiceConversationService:
             history=farmer_history_text,
             case_context=case_context,
         )
-        reference = latest_crop_reference(cleaned, farmer_history_text)
+        reference = crop_reference(cleaned)
+        prior_reference = (
+            None if reference else latest_crop_reference("", farmer_history_text)
+        )
         context = {
             "current_case": case_context,
             "crop": reference["name"] if reference else None,
             "local_crop_reference": reference,
+            "prior_crop_reference": prior_reference,
             "observations": case_context.get("visual_observations", []),
             "possible_risks": case_context.get("possible_risks", []),
             "weather_context": case_context.get("weather_context", {}),
@@ -671,8 +725,8 @@ class VoiceConversationService:
                         "Please try again."
                     ),
                     "fr": (
-                        "Je n'ai pas pu générer une réponse fiable en "
-                        "français. Veuillez réessayer."
+                        "Je n'ai pas pu g�n�rer une r�ponse fiable en "
+                        "fran�ais. Veuillez r�essayer."
                     ),
                     "mfe": (
                         "Mo pa finn kapav prepar enn repons Morisien ki "

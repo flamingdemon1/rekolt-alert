@@ -11,8 +11,8 @@
     "aliases": [
       "amaranth",
       "amarante",
-      "brède malbar",
-      "brède kotachee"
+      "br�de malbar",
+      "br�de kotachee"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/brede.html"
   },
@@ -24,7 +24,7 @@
       "pistach"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/arachide.html",
-    "cycle": "110 à 120 jours"
+    "cycle": "110 � 120 jours"
   },
   {
     "aliases": [
@@ -40,7 +40,7 @@
       "artichaut"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/artichaut.html",
-    "cycle": "3 à 5 ans"
+    "cycle": "3 � 5 ans"
   },
   {
     "aliases": [
@@ -48,7 +48,7 @@
       "asperge"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/asperge.html",
-    "cycle": "7 à 10 ans"
+    "cycle": "7 � 10 ans"
   },
   {
     "aliases": [
@@ -59,7 +59,7 @@
       "brinjel"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/aubergine.html",
-    "cycle": "9 à 12 mois"
+    "cycle": "9 � 12 mois"
   },
   {
     "aliases": [
@@ -68,7 +68,7 @@
       "bazilik"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/basilic.html",
-    "cycle": "5 à 6 mois"
+    "cycle": "5 � 6 mois"
   },
   {
     "aliases": [
@@ -113,7 +113,7 @@
       "chou de bruxelle"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/choudebruxelle.html",
-    "cycle": "3 à 4 mois"
+    "cycle": "3 � 4 mois"
   },
   {
     "aliases": [
@@ -130,7 +130,7 @@
       "kotomili"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/coriandre.html",
-    "cycle": "35 à 45 jours"
+    "cycle": "35 � 45 jours"
   },
   {
     "aliases": [
@@ -146,7 +146,7 @@
       "courge butternut"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/courgebutternut.html",
-    "cycle": "4 à 5 mois"
+    "cycle": "4 � 5 mois"
   },
   {
     "aliases": [
@@ -162,7 +162,7 @@
       "safran"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/curcuma.html",
-    "cycle": "7 à 9 mois"
+    "cycle": "7 � 9 mois"
   },
   {
     "aliases": [
@@ -171,7 +171,7 @@
       "zinzamb"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/gingembre.html",
-    "cycle": "8 à 9 mois"
+    "cycle": "8 � 9 mois"
   },
   {
     "aliases": [
@@ -202,7 +202,7 @@
       "lalo"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/lalo.html",
-    "cycle": "4 à 6 mois"
+    "cycle": "4 � 6 mois"
   },
   {
     "aliases": [
@@ -222,11 +222,11 @@
   {
     "aliases": [
       "maize",
-      "maïs",
+      "ma�s",
       "sweet corn"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/mais.html",
-    "cycle": "2.5 à 3 mois"
+    "cycle": "2.5 � 3 mois"
   },
   {
     "aliases": [
@@ -235,7 +235,7 @@
       "maniok"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/manioc.html",
-    "cycle": "8 à 9 mois"
+    "cycle": "8 � 9 mois"
   },
   {
     "aliases": [
@@ -250,12 +250,12 @@
       "melon d'eau"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/melondeau.html",
-    "cycle": "3.5 à 4 mois"
+    "cycle": "3.5 � 4 mois"
   },
   {
     "aliases": [
       "moringa",
-      "brède mouroum",
+      "br�de mouroum",
       "bred mouroum"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/moringa.html"
@@ -275,7 +275,7 @@
       "patate chinois"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/patatechinois.html",
-    "cycle": "4 à 5 mois"
+    "cycle": "4 � 5 mois"
   },
   {
     "aliases": [
@@ -288,7 +288,7 @@
   {
     "aliases": [
       "pattypan squash",
-      "pâtisson"
+      "p�tisson"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/patisson.html",
     "cycle": "3 mois"
@@ -299,7 +299,7 @@
       "petit pois"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/petitpois.html",
-    "cycle": "3 à 4 mois"
+    "cycle": "3 � 4 mois"
   },
   {
     "aliases": [
@@ -313,7 +313,10 @@
       "chilli",
       "piment",
       "chili",
-      "hot pepper"
+      "hot pepper",
+      "pima",
+      "piman",
+      "chillies"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/piment.html"
   },
@@ -331,7 +334,7 @@
       "poivron"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/poivron.html",
-    "cycle": "4 à 6 mois"
+    "cycle": "4 � 6 mois"
   },
   {
     "aliases": [
@@ -340,7 +343,7 @@
       "pomdeter"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/pommedeterre.html",
-    "cycle": "90 à 105 jours"
+    "cycle": "90 � 105 jours"
   },
   {
     "aliases": [
@@ -348,7 +351,7 @@
       "radis"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/radis.html",
-    "cycle": "20 à 35 jours"
+    "cycle": "20 � 35 jours"
   },
   {
     "aliases": [
@@ -357,12 +360,12 @@
       "rave"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/rave.html",
-    "cycle": "5 à 6 semaines"
+    "cycle": "5 � 6 semaines"
   },
   {
     "aliases": [
       "edamame",
-      "soja-légume"
+      "soja-l�gume"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/sojalegume.html"
   },
@@ -380,17 +383,293 @@
       "tomat",
       "tomate",
       "tomates",
-      "pomme d'amour"
+      "pomme d'amour",
+      "tomante"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/tomate.html"
   },
   {
     "aliases": [
       "cowpea",
-      "voëhm",
+      "vo�hm",
       "voehm"
     ],
     "guide": "https://farei.mu/apmis/guide/crops/voehm.html",
-    "cycle": "3 à 4 mois"
+    "cycle": "3 � 4 mois"
+  },
+  {
+    "aliases": [
+      "banana",
+      "banane",
+      "banann"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "pineapple",
+      "ananas",
+      "anana"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "mango",
+      "mangue",
+      "mang"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "coconut",
+      "cocotier",
+      "koko",
+      "kokoye",
+      "pie koko",
+      "pye koko",
+      "pied coco"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "lychee",
+      "litchi",
+      "letchi",
+      "letsi",
+      "lexi",
+      "lisi"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "golden apple",
+      "pomme cyth�re",
+      "pom siter"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "jackfruit",
+      "jack fruit",
+      "jacquier",
+      "jacque",
+      "zak"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "papaya",
+      "pawpaw",
+      "papaye",
+      "papay"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "breadfruit",
+      "bread fruit",
+      "fruit � pain",
+      "frwi a pin"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "longan",
+      "longane"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "mandarin",
+      "mandarine",
+      "mandarinn"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "grapefruit",
+      "pamplemousse"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "lemon",
+      "citron",
+      "limon"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "dragon fruit",
+      "pitaya"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "avocado",
+      "avocat",
+      "avoka"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "guava",
+      "goyave",
+      "goyav"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "passion fruit",
+      "grenadine"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "jamalac"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "bilimbi"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "olive",
+      "olives"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "starfruit",
+      "carambole"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "orange",
+      "zoranz"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "bergamot",
+      "bergamote",
+      "bergamode"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf#page=28"
+  },
+  {
+    "aliases": [
+      "bitter gourd",
+      "bittergourd",
+      "margose",
+      "margoze"
+    ],
+    "census": "https://ode.govmu.org/data-ode-details?file=dataset_20250724033506_en&t_id=498"
+  },
+  {
+    "aliases": [
+      "pumpkin",
+      "giraumon",
+      "ziramon"
+    ],
+    "census": "https://ode.govmu.org/data-ode-details?file=dataset_20250724033506_en&t_id=498"
+  },
+  {
+    "aliases": [
+      "shallot",
+      "echalotte",
+      "�chalote"
+    ],
+    "census": "https://ode.govmu.org/data-ode-details?file=dataset_20250724033506_en&t_id=498"
+  },
+  {
+    "aliases": [
+      "rice",
+      "paddy",
+      "diri"
+    ],
+    "census": "https://ode.govmu.org/data-ode-details?file=dataset_20250724033506_en&t_id=498"
+  },
+  {
+    "aliases": [
+      "eddoes",
+      "songe"
+    ],
+    "census": "https://ode.govmu.org/data-ode-details?file=dataset_20250724033506_en&t_id=498"
+  },
+  {
+    "aliases": [
+      "squash"
+    ],
+    "census": "https://ode.govmu.org/data-ode-details?file=dataset_20250724033506_en&t_id=498"
+  },
+  {
+    "aliases": [
+      "celery",
+      "c�leri",
+      "seleri"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf"
+  },
+  {
+    "aliases": [
+      "curry leaves",
+      "cari poulet",
+      "carri poulet",
+      "karipile"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf"
+  },
+  {
+    "aliases": [
+      "mint",
+      "menthe",
+      "mant"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf"
+  },
+  {
+    "aliases": [
+      "parsley",
+      "persil"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf"
+  },
+  {
+    "aliases": [
+      "kimchoy",
+      "queue d'ail"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf"
+  },
+  {
+    "aliases": [
+      "suran"
+    ],
+    "census": "https://statsmauritius.govmu.org/Documents/Census_and_Surveys/CA2024/Census_Report_CA2024_IOM_280126.pdf"
   }
 ]

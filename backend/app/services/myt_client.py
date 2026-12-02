@@ -101,7 +101,11 @@ class MytClient:
         if language == "en":
             data["language"] = "en"
         else:
-            data["prompt"] = "Kreol Morisien (Mauritian Creole)."
+            data["prompt"] = (
+                "Transcribe only the spoken words in Kreol Morisien (Mauritian Creole). "
+                "Local words may include pima, pie koko, lexi, fey zonn, and rasinn. "
+                "Use a term only if it is audible."
+            )
         response = self._post(
             "audio/transcriptions",
             data=data,

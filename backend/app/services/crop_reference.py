@@ -1,4 +1,4 @@
-"""Match farmer-supplied crop names to Mauritius FAREI guide entries."""
+"""Match crop names to Mauritian FAREI guides or census records."""
 
 import json
 import re
@@ -7,7 +7,7 @@ from pathlib import Path
 
 
 def _normalise(text: str) -> str:
-    folded = unicodedata.normalize("NFKD", text.casefold().replace("’", "'"))
+    folded = unicodedata.normalize("NFKD", text.casefold().replace("'", "'"))
     return "".join(c for c in folded if not unicodedata.combining(c))
 
 
@@ -34,7 +34,8 @@ def crop_reference(message: str) -> dict | None:
         return None
     name = match.group()
     entry = _by_alias[name]
-    reference = {"name": name, "source": entry["guide"]}
+    source = entry.get("guide") or entry["census"]
+    reference = {"name": name, "source": source}
     if "cycle" in entry:
         reference["crop_cycle_in_french"] = entry["cycle"]
     return reference
