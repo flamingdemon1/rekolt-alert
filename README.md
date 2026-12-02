@@ -22,7 +22,7 @@ Rekolt Alert combines:
 
 - a mobile-friendly bilingual web experience;
 - Morisien and English voice input;
-- hosted Gemma conversation and image understanding;
+- my.t voice and conversation, with a legacy Gemma and Meta MMS option;
 - location-aware weather context;
 - structured, preliminary crop-care guidance;
 - a real 46-item project shop catalogue; and
@@ -49,16 +49,20 @@ Browser (React / Vinext)
   |-- page and shop-auth routes ------------> Vinext worker + Cloudflare D1
   |-- weather request ----------------------> Open-Meteo + BigDataCloud
   `-- voice / conversation / image request -> FastAPI
-                                                |-- Meta MMS ASR/TTS
-                                                `-- Google Gen AI -> Gemma
+                                                |-- my.t ASR / DeepSeek Flash / TTS
+                                                `-- Legacy: Meta MMS / Gemma
 ```
 
-The browser never receives `GEMMA_API_KEY`. It calls the FastAPI service through
-the single configurable `NEXT_PUBLIC_REKOLT_API_URL`.
+The browser calls FastAPI through `NEXT_PUBLIC_REKOLT_API_URL`. FastAPI keeps
+`MYT_API_KEY` and `GEMMA_API_KEY` server-side.
 
-## Gemma integration
+## AI providers
 
-The FastAPI backend uses the official `google-genai` SDK. The primary and
+The team’s local voice setup uses `AI_PROVIDER=myt`. FastAPI calls my.t for
+speech recognition (`myt/myt_asr`), chat and image requests (`myt/deepseek-v4-flash`
+by default), and speech synthesis (`myt/myt_tts`).
+
+With `AI_PROVIDER=legacy`, FastAPI uses the `google-genai` SDK. The primary and
 fallback Gemma model names are configured through environment variables.
 Provider calls are time-bounded, retry temporary failures, reject empty or
 malformed output, and surface feature-level errors rather than fake success.
@@ -72,11 +76,13 @@ Gemma is used for:
 
 ## Multimodal and voice features
 
-Uploaded JPEG, PNG, or WebP files are validated before being sent to Gemma.
+Uploaded JPEG, PNG, or WebP files are validated before being sent to the active
+provider.
 Image results are preliminary observations, possible risks, missing information,
 recommended actions, urgency, and warnings.
 
-Meta MMS adapters provide Morisien transcription and speech synthesis. Their
+In legacy mode, Meta MMS adapters provide Morisien transcription and speech
+synthesis. Their
 model weights are downloaded lazily and are large; the first voice request can
 therefore be slower than later requests. The frontend requires HTTPS or
 `localhost` for microphone access.
@@ -86,9 +92,9 @@ therefore be slower than later requests. The frontend requires HTTPS or
 1. The farmer supplies confirmed text and, optionally, crop images.
 2. The backend determines the requested interface language.
 3. The current case and bounded conversation history are assembled.
-4. Relevant catalogue products are filtered before prompting Gemma.
+4. Relevant catalogue products are filtered before prompting the active provider.
 5. Optional weather context is labelled as context, not evidence of a diagnosis.
-6. Gemma returns structured preliminary guidance.
+6. The active provider returns structured preliminary guidance.
 7. The backend validates product IDs and language before returning the result.
 
 The assistant cannot invent a shop product or stock state: only validated
@@ -105,7 +111,8 @@ responses are tested independently.
 
 The product catalogue is stored in
 `app/data/mauritius-agro-products.json`. Product filtering occurs before Gemma
-receives context, and the backend validates returned IDs against the catalogue.
+or my.t receives context, and the backend validates returned IDs against the
+catalogue.
 Catalogue stock is reported as `unknown` unless a real stock value is present;
 the application does not fabricate availability.
 
@@ -114,66 +121,76 @@ Shop accounts and sessions use Cloudflare D1. The schema is defined in
 ensure the required tables exist. Runtime databases and user data are not
 committed.
 
-## Prerequisites
+## Run locally
 
-- Node.js 22.13 or newer
-- Python 3.11–3.13 (Python 3.12 is recommended for current ML packages)
-- Git
-- A Google AI Studio API key with access to the configured Gemma model
+Install Git, Node.js 22.13 or newer, and Python 3.12. Clone the repository or
+update your existing checkout to `main`. Open a terminal in the repository
+root, the folder containing `requirements.txt`, `package-lock.json`, and
+`start-local.cmd`. Each developer needs a valid my.t key for the local voice
+setup.
 
-## Setup
+### 1. Install backend dependencies and create `.env` once
 
-Clone the repository, then run these commands from its root.
+**Windows Command Prompt** (a prompt such as `C:\Users\you>`):
 
-### 1. Backend
+```bat
+py -3.12 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+if not exist .env copy .env.example .env
+```
 
-PowerShell:
+**Windows PowerShell** (a prompt starting with `PS`):
 
 ```powershell
 py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt -r requirements-dev.txt
-Copy-Item .env.example .env
+& .\.venv\Scripts\python.exe -m pip install -r requirements.txt -r requirements-dev.txt
+if (-not (Test-Path -LiteralPath .env)) { Copy-Item .env.example .env }
 ```
 
-macOS/Linux:
+**macOS/Linux**:
 
 ```bash
 python3.12 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install -r requirements.txt -r requirements-dev.txt
-cp .env.example .env
+./.venv/bin/python -m pip install -r requirements.txt -r requirements-dev.txt
+test -f .env || cp .env.example .env
 ```
 
-Open `.env`, add `GEMMA_API_KEY`, and keep the file local. Then start FastAPI:
+### 2. Set up the my.t provider
 
-```bash
-python -m uvicorn backend.app.main:app --reload --port 8000
+Edit your local `.env`. Set or update these entries:
+
+```dotenv
+AI_PROVIDER=myt
+MYT_BASE_URL=https://aiconsole-api.myt.mu/v1
+MYT_API_KEY=your_myt_api_key
+MYT_CHAT_MODEL=myt/deepseek-v4-flash
+MYT_TTS_VOICE=alloy
 ```
 
-Verify the backend at `http://127.0.0.1:8000/api/v1/health`.
+Keep `.env` out of Git. For legacy Gemma and Meta MMS instead, set
+`AI_PROVIDER=legacy` and provide `GEMMA_API_KEY`.
 
-### 2. Frontend
+### 3. Launch Dokter Plant
 
-In a second terminal:
+On Windows, run `start-local.cmd` in Command Prompt or `./start-local.cmd` in
+PowerShell. It installs frontend dependencies if missing, starts both
+services, and opens Dokter Plant. Use the URL printed by the launcher if the
+browser does not open. Press Ctrl+C in the launch terminal to stop it.
 
-```bash
-npm ci
-npm run dev
-```
-
-Open `http://localhost:3000`. The local D1 shop-auth tables are created on first
-use. No separate seed command is required because the public catalogue is
-versioned JSON rather than private runtime data.
+On macOS/Linux, run `./.venv/bin/python -m uvicorn backend.app.main:app
+--port 8000` and then `npm ci` and `npm run dev` in a second terminal. Open
+`http://localhost:3000/check-plant`. The local D1 shop-auth tables are created
+on first use.
 
 ## Environment variables
 
 | Name | Required | Purpose | Safe/default value | Where to obtain it / effect if missing |
 | --- | --- | --- | --- | --- |
 | `APP_ENV` | No | Enables local-only development helpers | `development` | Set to `production` outside local development |
-| `GEMMA_API_KEY` | Yes for AI features | Authenticates server-side Google Gen AI calls | None | Create in Google AI Studio; health and non-AI pages still work if missing |
+| `AI_PROVIDER` | Yes for my.t | Selects `myt` or `legacy` | `myt` in `.env.example` | The backend falls back to legacy mode if this setting is omitted |
+| `MYT_API_KEY` | Yes in my.t mode | Authenticates server-side my.t requests | None | Create in the my.t AI Console |
+| `MYT_BASE_URL` | Yes in my.t mode | Base URL of the my.t API | `https://aiconsole-api.myt.mu/v1` for this project | Set in the backend environment |
+| `GEMMA_API_KEY` | Yes in legacy mode | Authenticates server-side Google Gen AI calls | None | Create in Google AI Studio; health and non-AI pages still work if missing |
 | `GEMMA_MODEL_NAME` | No | Primary hosted Gemma model | `gemma-4-26b-a4b-it` | Use a model available to the Google AI Studio project |
 | `GEMMA_FALLBACK_MODEL_NAME` | No | Alternate hosted Gemma model | `gemma-4-31b-it` | Used when the primary model is unavailable |
 | `MAX_UPLOAD_MB` | No | Caps one audio upload or the total encoded image payload | `10` | Reduce for stricter deployments; oversized requests are rejected before AI calls |
@@ -237,7 +254,8 @@ binding named `DB`. Before saving a production version:
 
 1. commit and push the exact source state;
 2. deploy the FastAPI backend to a public HTTPS service;
-3. set backend `APP_ENV=production`, `GEMMA_API_KEY`, and `CORS_ORIGINS`;
+3. set backend `APP_ENV=production`, `CORS_ORIGINS`, and the settings for the
+   selected AI provider;
 4. set frontend `NEXT_PUBLIC_REKOLT_API_URL` to that backend URL;
 5. apply/verify the D1 migration; and
 6. run the health, conversation, image, weather, and shop-auth smoke tests.
@@ -258,8 +276,8 @@ See `docs/team-responsibilities.md` for primary file ownership.
 
 - Results are preliminary and depend on the farmer’s description and image
   quality.
-- Voice models require a substantial first download and compatible local ML
-  runtime.
+- In legacy mode, local voice models require a substantial first download and
+  compatible ML runtime.
 - Conversation state is in memory and is lost when FastAPI restarts.
 - Shop catalogue values are demo project data; live inventory is not connected.
 - Report persistence/download is not implemented.
