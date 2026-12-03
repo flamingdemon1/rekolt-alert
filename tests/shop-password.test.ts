@@ -19,7 +19,7 @@ test("the Worker uses Oracle for new and legacy hashes without forwarding creden
   }
 
   const calls: number[] = [];
-  t.mock.method(globalThis, "fetch", async (url: URL, options: RequestInit) => {
+  const fetchMock = t.mock.method(globalThis, "fetch", async (url: URL, options: RequestInit) => {
     assert.equal(url.href, config.SHOP_PASSWORD_SERVICE_URL);
     assert.equal(new Headers(options.headers).get("Authorization"), "Bearer test-worker-token");
     assert.equal(options.redirect, "error");
@@ -41,5 +41,24 @@ test("the Worker uses Oracle for new and legacy hashes without forwarding creden
   assert.deepEqual(calls, [600_000, 600_000, 210_000]);
 
   delete process.env.SHOP_PASSWORD_SERVICE_TOKEN;
-  await assert.rejects(hashPassword(password), /service is not configured/);
+  await assert.rejects(hashPassword(password), { reason: "password_service_token_missing" });
+
+  process.env.SHOP_PASSWORD_SERVICE_TOKEN = config.SHOP_PASSWORD_SERVICE_TOKEN;
+  process.env.SHOP_PASSWORD_SERVICE_URL = "invalid";
+  await assert.rejects(hashPassword(password), { reason: "password_service_invalid_url" });
+
+  process.env.SHOP_PASSWORD_SERVICE_URL = config.SHOP_PASSWORD_SERVICE_URL;
+  fetchMock.mock.mockImplementation(async () => new Response(null, { status: 401 }));
+  await assert.rejects(hashPassword(password), {
+    reason: "password_service_http_error",
+    upstreamStatus: 401,
+  });
+
+  fetchMock.mock.mockImplementation(async () => {
+    throw new Error("Network failure");
+  });
+  await assert.rejects(hashPassword(password), { reason: "password_service_connection_failed" });
+
+  fetchMock.mock.mockImplementation(async () => Response.json({ hash: "AA==" }));
+  await assert.rejects(hashPassword(password), { reason: "password_service_invalid_response" });
 });
