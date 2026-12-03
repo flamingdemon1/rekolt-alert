@@ -86,20 +86,6 @@
   font-weight: 800;
 }
 
-.eventBadge {
-  display: table;
-  margin-bottom: 22px;
-  padding: 9px 12px;
-  border: 1px solid rgba(191, 225, 111, 0.24);
-  border-radius: 999px;
-  background: rgba(167, 207, 80, 0.07);
-  color: #cbe588;
-  font-size: 0.67rem;
-  font-weight: 900;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-}
-
 .hero h1 {
   max-width: 720px;
   margin: 0;
@@ -162,80 +148,96 @@
   background: rgba(255, 255, 255, 0.09);
 }
 
-.heroVisual {
-  position: relative;
-  min-height: 500px;
-  perspective: 1200px;
-}
-
-.heroImage {
-  position: absolute;
-  inset: 22px 0 14px 60px;
-  overflow: hidden;
-  border: 1px solid rgba(220, 242, 168, 0.2);
+.conversation {
+  display: grid;
+  gap: 16px;
+  margin: 0;
+  padding: clamp(22px, 3vw, 34px);
+  border: 1px solid rgba(220, 242, 168, 0.18);
   border-radius: 30px;
+  background: linear-gradient(160deg, rgba(18, 44, 31, 0.95), rgba(6, 26, 18, 0.98));
   box-shadow: 0 42px 100px rgba(0, 0, 0, 0.36);
-  transform: rotateY(-5deg) rotateZ(1.5deg);
 }
 
-.heroImage::after {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(180deg, transparent 44%, rgba(2, 25, 17, 0.88)),
-    linear-gradient(100deg, rgba(3, 39, 25, 0.1), rgba(3, 39, 25, 0.28));
-  content: "";
+.conversationHeader {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: rgba(255, 255, 255, 0.64);
+  font-size: 0.8rem;
+  font-weight: 800;
 }
 
-.heroImage img {
-  object-fit: cover;
+.conversationHeader svg {
+  color: #b5df5d;
 }
 
-.heroVisualCopy {
-  position: absolute;
-  z-index: 2;
-  right: 26px;
-  bottom: 45px;
-  left: 105px;
-  display: grid;
-  gap: 4px;
-}
-
-.heroVisualCopy span {
-  color: #cbe588;
-  font-size: 0.68rem;
-  font-weight: 900;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-
-.heroVisualCopy strong {
+.farmerBubble {
+  justify-self: end;
+  max-width: 86%;
+  margin: 6px 0 0;
+  padding: 18px 20px;
+  border-radius: 22px 22px 6px 22px;
+  background: #ffd43d;
+  color: #10251b;
   font-family: var(--font-sora), sans-serif;
-  font-size: clamp(1.35rem, 3vw, 2.1rem);
-  letter-spacing: -0.05em;
+  font-size: clamp(1.15rem, 2.1vw, 1.55rem);
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  line-height: 1.25;
 }
 
-.heroLogo {
-  position: absolute;
-  z-index: 3;
-  top: 0;
-  left: 10px;
-  display: grid;
-  width: 122px;
-  height: 122px;
-  overflow: hidden;
-  border: 1px solid rgba(181, 223, 93, 0.38);
-  border-radius: 28px;
-  background: #020a07;
-  box-shadow: 0 22px 50px rgba(0, 0, 0, 0.36);
-  place-items: center;
-  transform: rotate(-7deg);
+.bubbleTranslation {
+  display: block;
+  margin-top: 8px;
+  font-family: var(--font-manrope), Arial, sans-serif;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0;
+  opacity: 0.75;
 }
 
-.heroLogo img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.replyBubble {
+  max-width: 94%;
+  padding: 18px 20px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 22px 22px 22px 6px;
+  background: rgba(255, 255, 255, 0.05);
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 0.95rem;
+  line-height: 1.65;
+}
+
+.replyBubble strong {
+  display: block;
+  margin-bottom: 6px;
+  color: #b5df5d;
+  font-size: 0.78rem;
+}
+
+.replyBubble p {
+  margin: 0;
+}
+
+.replyBubble .replyQuestion {
+  margin-top: 10px;
+  color: #e3f2bd;
+  font-weight: 800;
+}
+
+.conversationNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 0.76rem;
+  line-height: 1.5;
+}
+
+.conversationNote svg {
+  flex: none;
+  margin-top: 1px;
 }
 
 .sectionHeading > span,
@@ -345,7 +347,6 @@
 
 .pillarGrid article {
   position: relative;
-  min-height: 330px;
   padding: 30px;
   border: 1px solid rgba(255, 255, 255, 0.1);
   border-radius: 23px;
@@ -381,18 +382,8 @@
   place-items: center;
 }
 
-.pillarGrid small {
-  position: absolute;
-  top: 34px;
-  right: 30px;
-  color: rgba(255, 255, 255, 0.27);
-  font-family: var(--font-sora), sans-serif;
-  font-size: 0.7rem;
-  font-weight: 800;
-}
-
 .pillarGrid h3 {
-  margin: 70px 0 14px;
+  margin: 34px 0 14px;
   font-family: var(--font-sora), sans-serif;
   font-size: 1.35rem;
   letter-spacing: -0.04em;
@@ -413,7 +404,7 @@
 .processFlow {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-template-columns: repeat(4, 1fr);
   gap: 14px;
   margin: 58px 0 0;
   padding: 0;
@@ -488,213 +479,32 @@
   line-height: 1.75;
 }
 
-.carousel {
-  position: relative;
-  margin-top: 62px;
-  outline: none;
-  perspective: 1550px;
-}
-
-.carousel:focus-visible {
-  border-radius: 28px;
-  box-shadow: 0 0 0 3px rgba(181, 223, 93, 0.45);
-}
-
-.carouselStage {
-  position: relative;
-  height: 610px;
-  transform-style: preserve-3d;
-}
-
-.carouselCard {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  width: min(39vw, 460px);
-  height: 570px;
-  overflow: hidden;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 27px;
-  background: #10221a;
-  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.4);
-  color: white;
-  cursor: pointer;
-  opacity: 0.7;
-  transform-style: preserve-3d;
-  transition:
-    transform 650ms cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 450ms ease,
-    filter 450ms ease,
-    border-color 450ms ease;
-}
-
-.carouselCard.active {
-  z-index: 3;
-  border-color: rgba(190, 224, 111, 0.56);
-  box-shadow:
-    0 48px 100px rgba(0, 0, 0, 0.52),
-    0 0 45px rgba(181, 223, 93, 0.09);
-  opacity: 1;
-  transform: translateX(-50%) translateZ(130px) scale(1.06);
-}
-
-.carouselCard.left {
-  z-index: 1;
-  filter: saturate(0.75) brightness(0.74);
-  transform: translateX(-125%) translateZ(-125px) rotateY(22deg) scale(0.86);
-}
-
-.carouselCard.right {
-  z-index: 1;
-  filter: saturate(0.75) brightness(0.74);
-  transform: translateX(25%) translateZ(-125px) rotateY(-22deg) scale(0.86);
-}
-
-.sideCardHitArea {
-  position: absolute;
-  z-index: 4;
-  top: 7%;
-  width: 26%;
-  height: 80%;
-  padding: 0;
-  border: 0;
-  border-radius: 24px;
-  background: transparent;
-  cursor: pointer;
-}
-
-.sideCardHitArea:focus-visible {
-  outline: 3px solid rgba(181, 223, 93, 0.7);
-  outline-offset: 4px;
-}
-
-.sideCardHitLeft {
-  left: 0;
-}
-
-.sideCardHitRight {
-  right: 0;
-}
-
-.carouselImage {
-  object-fit: cover;
-}
-
-.logoCard {
-  background:
-    radial-gradient(circle at 50% 34%, rgba(82, 228, 98, 0.18), transparent 28%),
-    repeating-radial-gradient(circle at 50% 38%, transparent 0 34px, rgba(167, 207, 80, 0.04) 35px 36px),
-    #020b08;
-}
-
-.logoCard .carouselImage {
-  padding: 34px;
-  object-fit: contain;
-}
-
-.cardShade {
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, transparent 43%, rgba(1, 12, 8, 0.94));
-  pointer-events: none;
-}
-
-.logoCard .cardShade {
-  background: linear-gradient(180deg, transparent 55%, rgba(1, 12, 8, 0.95));
-}
-
-.carouselCaption {
-  position: absolute;
-  right: 26px;
-  bottom: 25px;
-  left: 26px;
-  z-index: 2;
-  display: grid;
-  gap: 7px;
-  text-align: left;
-}
-
-.carouselCaption small {
-  color: #cbe588;
-  font-size: 0.62rem;
-  font-weight: 900;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-
-.carouselCaption strong {
+.teamName {
+  max-width: 900px;
+  margin: 64px 0 0;
+  color: #e9f5cf;
   font-family: var(--font-sora), sans-serif;
-  font-size: 1.42rem;
+  font-size: clamp(1.45rem, 3vw, 2.3rem);
+  font-weight: 560;
   letter-spacing: -0.045em;
-  line-height: 1.15;
+  line-height: 1.2;
 }
 
-.carouselCaption > span {
-  color: rgba(255, 255, 255, 0.68);
-  font-size: 0.74rem;
-  line-height: 1.5;
-}
-
-.carouselControls {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 18px;
-  margin-top: 4px;
-}
-
-.carouselControls > button {
+.monogram {
   display: grid;
-  width: 46px;
-  height: 46px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.05);
-  color: white;
-  cursor: pointer;
-  place-items: center;
-  transition:
-    border-color 180ms ease,
-    background 180ms ease,
-    transform 180ms ease;
-}
-
-.carouselControls > button:hover {
-  border-color: rgba(181, 223, 93, 0.45);
-  background: rgba(181, 223, 93, 0.12);
-  transform: translateY(-2px);
-}
-
-.carouselControls > span {
-  display: flex;
-  gap: 7px;
-}
-
-.carouselControls i {
-  display: block;
-  width: 7px;
-  height: 7px;
-  border-radius: 99px;
-  background: rgba(255, 255, 255, 0.2);
-  transition:
-    width 220ms ease,
-    background 220ms ease;
-}
-
-.carouselControls i.dotActive {
-  width: 23px;
+  width: 56px;
+  height: 56px;
+  border-radius: 16px;
   background: #b5df5d;
+  color: #10251b;
+  font-family: var(--font-sora), sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  place-items: center;
 }
 
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  clip-path: inset(50%);
-  white-space: nowrap;
+.roleGrid article:nth-child(even) .monogram {
+  background: #ffd43d;
 }
 
 .roleGrid {
@@ -712,15 +522,8 @@
   background: rgba(255, 255, 255, 0.035);
 }
 
-.roleGrid article > span {
-  color: rgba(181, 223, 93, 0.65);
-  font-family: var(--font-sora), sans-serif;
-  font-size: 0.63rem;
-  font-weight: 900;
-}
-
 .roleGrid h3 {
-  margin: 42px 0 7px;
+  margin: 26px 0 7px;
   font-family: var(--font-sora), sans-serif;
   font-size: 1rem;
   letter-spacing: -0.035em;
@@ -926,7 +729,7 @@
   }
 
   .processFlow {
-    grid-template-columns: repeat(5, minmax(145px, 1fr));
+    grid-template-columns: repeat(4, minmax(145px, 1fr));
     overflow-x: auto;
     padding-bottom: 14px;
   }
@@ -935,22 +738,6 @@
     grid-template-columns: repeat(3, 1fr);
   }
 
-  .carouselStage {
-    height: 560px;
-  }
-
-  .carouselCard {
-    width: min(46vw, 420px);
-    height: 520px;
-  }
-
-  .carouselCard.left {
-    transform: translateX(-118%) translateZ(-90px) rotateY(16deg) scale(0.84);
-  }
-
-  .carouselCard.right {
-    transform: translateX(18%) translateZ(-90px) rotateY(-16deg) scale(0.84);
-  }
 }
 
 @media (max-width: 800px) {
@@ -965,18 +752,6 @@
   .heroGrid {
     width: min(100% - 40px, 700px);
     padding-top: 55px;
-  }
-
-  .heroVisual {
-    min-height: 440px;
-  }
-
-  .heroImage {
-    inset: 25px 0 12px 25px;
-  }
-
-  .heroVisualCopy {
-    left: 57px;
   }
 
   .story,
@@ -1006,10 +781,6 @@
     grid-template-columns: 1fr;
   }
 
-  .pillarGrid article {
-    min-height: 260px;
-  }
-
   .pillarGrid article:nth-child(1),
   .pillarGrid article:nth-child(3) {
     transform: none;
@@ -1035,6 +806,16 @@
 }
 
 @media (max-width: 600px) {
+  .conversation {
+    padding: 20px;
+    border-radius: 24px;
+  }
+
+  .farmerBubble,
+  .replyBubble {
+    max-width: 100%;
+  }
+
   .header {
     height: 82px;
   }
@@ -1048,43 +829,12 @@
     margin-bottom: 26px;
   }
 
-  .eventBadge {
-    font-size: 0.56rem;
-    line-height: 1.4;
-  }
-
   .hero h1 {
     font-size: clamp(2.8rem, 14vw, 4rem);
   }
 
   .heroActions {
     display: grid;
-  }
-
-  .heroVisual {
-    min-height: 380px;
-  }
-
-  .heroImage {
-    inset: 20px 0 10px 13px;
-    border-radius: 22px;
-    transform: rotateZ(1deg);
-  }
-
-  .heroLogo {
-    width: 86px;
-    height: 86px;
-    border-radius: 20px;
-  }
-
-  .heroVisualCopy {
-    right: 18px;
-    bottom: 35px;
-    left: 35px;
-  }
-
-  .heroVisualCopy strong {
-    font-size: 1.25rem;
   }
 
   .story,
@@ -1111,47 +861,6 @@
   .sharedPurpose h2,
   .cta h2 {
     font-size: clamp(2.2rem, 11vw, 3.2rem);
-  }
-
-  .carousel {
-    margin-top: 42px;
-  }
-
-  .carouselStage {
-    height: 520px;
-  }
-
-  .carouselCard {
-    width: min(82vw, 340px);
-    height: 480px;
-  }
-
-  .carouselCard.active {
-    transform: translateX(-50%) translateZ(40px) scale(1);
-  }
-
-  .carouselCard.left {
-    pointer-events: auto;
-    transform: translateX(-125%) translateZ(-130px) rotateY(10deg) scale(0.76);
-  }
-
-  .carouselCard.right {
-    pointer-events: auto;
-    transform: translateX(25%) translateZ(-130px) rotateY(-10deg) scale(0.76);
-  }
-
-  .sideCardHitArea {
-    width: 18%;
-  }
-
-  .carouselCaption {
-    right: 20px;
-    bottom: 20px;
-    left: 20px;
-  }
-
-  .carouselCaption strong {
-    font-size: 1.15rem;
   }
 
   .roleGrid {
@@ -1187,22 +896,8 @@
     transition-duration: 0.01ms !important;
   }
 
-  .carouselCard.active {
-    transform: translateX(-50%) scale(1);
-  }
-
-  .carouselCard.left {
-    transform: translateX(-121%) scale(0.85);
-  }
-
-  .carouselCard.right {
-    transform: translateX(21%) scale(0.85);
-  }
-
   .pillarGrid article,
-  .storyGrid blockquote,
-  .heroImage,
-  .heroLogo {
+  .storyGrid blockquote {
     transform: none !important;
   }
 }
