@@ -1,4 +1,6 @@
-const PASSWORD_HASH_ROUNDS = 210_000;
+// Cloudflare Workers caps PBKDF2 at 100,000 iterations.
+const PASSWORD_HASH_ROUNDS = 100_000;
+const PASSWORD_HASH_PREFIX = "pbkdf2-sha512$";
 const SALT_BYTES = 16;
 const DERIVED_KEY_BYTES = 32;
 
@@ -26,6 +28,7 @@ async function derivePassword(
   password: string,
   salt: Uint8Array,
   iterations: number,
+  hash: "SHA-256" | "SHA-512",
 ): Promise<Uint8Array> {
   const passwordKey = await crypto.subtle.importKey(
     "raw",
@@ -37,7 +40,7 @@ async function derivePassword(
   const bits = await crypto.subtle.deriveBits(
     {
       name: "PBKDF2",
-      hash: "SHA-256",
+      hash,
       salt: new Uint8Array(salt).buffer,
       iterations,
     },
@@ -51,10 +54,10 @@ async function derivePassword(
 /** Creates a unique salt and a deliberately expensive PBKDF2 password hash. */
 export async function hashPassword(password: string): Promise<PasswordRecord> {
   const salt = crypto.getRandomValues(new Uint8Array(SALT_BYTES));
-  const derived = await derivePassword(password, salt, PASSWORD_HASH_ROUNDS);
+  const derived = await derivePassword(password, salt, PASSWORD_HASH_ROUNDS, "SHA-512");
 
   return {
-    hash: bytesToBase64(derived),
+    hash: PASSWORD_HASH_PREFIX + bytesToBase64(derived),
     salt: bytesToBase64(salt),
     iterations: PASSWORD_HASH_ROUNDS,
   };
@@ -65,11 +68,15 @@ export async function verifyPassword(
   password: string,
   record: PasswordRecord,
 ): Promise<boolean> {
-  const expected = base64ToBytes(record.hash);
+  // Original records store an unprefixed PBKDF2-SHA256 hash.
+  const tagged = record.hash.startsWith(PASSWORD_HASH_PREFIX);
+  const encodedHash = tagged ? record.hash.slice(PASSWORD_HASH_PREFIX.length) : record.hash;
+  const expected = base64ToBytes(encodedHash);
   const actual = await derivePassword(
     password,
     base64ToBytes(record.salt),
     record.iterations,
+    tagged ? "SHA-512" : "SHA-256",
   );
 
   if (actual.length !== expected.length) return false;
