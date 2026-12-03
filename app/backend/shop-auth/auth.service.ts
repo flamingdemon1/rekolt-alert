@@ -27,6 +27,28 @@ export class ShopAuthError extends Error {
   }
 }
 
+/** Logs a fixed code for unexpected failures without logging request data. */
+export function logShopAuthFailure(
+  operation: "register" | "login",
+  error: unknown,
+): void {
+  if (error instanceof ShopAuthError) return;
+
+  const message = error instanceof Error ? error.message : "";
+  let reason = "unexpected_error";
+  if (/\bpbkdf2\b/i.test(message)) {
+    reason = /iteration counts? above \d+ are not supported/i.test(message)
+      ? "pbkdf2_iteration_limit"
+      : "pbkdf2_error";
+  } else if (message === "Shop account storage is unavailable.") {
+    reason = "d1_binding_missing";
+  } else if (/^D1_(?:ERROR|EXEC_ERROR)\b/.test(message)) {
+    reason = "d1_query_failed";
+  }
+
+  console.error("shop_auth_unavailable", { operation, reason });
+}
+
 type AuthenticatedSession = {
   user: ShopSessionUser;
   token: string;
