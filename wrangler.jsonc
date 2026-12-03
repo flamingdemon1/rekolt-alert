@@ -6,6 +6,9 @@
     "nodejs_compat"
   ],
   "workers_dev": true,
+  "vars": {
+    "SHOP_PASSWORD_SERVICE_REQUIRED": "true"
+  },
   "d1_databases": [
     {
       "binding": "DB",

@@ -1,4 +1,4 @@
-const PASSWORD_HASH_ROUNDS = 210_000;
+const PASSWORD_HASH_ROUNDS = 600_000;
 const SALT_BYTES = 16;
 const DERIVED_KEY_BYTES = 32;
 
@@ -27,9 +27,48 @@ async function derivePassword(
   salt: Uint8Array,
   iterations: number,
 ): Promise<Uint8Array> {
+  const passwordBytes = new TextEncoder().encode(password);
+  // These are server-side Worker secrets. Local development uses Web Crypto.
+  const serviceUrl = process.env.SHOP_PASSWORD_SERVICE_URL;
+  const serviceToken = process.env.SHOP_PASSWORD_SERVICE_TOKEN;
+  if (process.env.SHOP_PASSWORD_SERVICE_REQUIRED === "true" || serviceUrl || serviceToken) {
+    if (!serviceUrl || !serviceToken) {
+      throw new Error("Shop password service is not configured.");
+    }
+    const endpoint = new URL(serviceUrl);
+    if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
+      throw new Error("Shop password service requires an HTTPS endpoint.");
+    }
+
+    try {
+      const response = await fetch(endpoint, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${serviceToken}`,
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          password: bytesToBase64(passwordBytes),
+          salt: bytesToBase64(salt),
+          iterations,
+        }),
+        redirect: "error",
+        signal: AbortSignal.timeout(5_000),
+      });
+      if (!response.ok) throw new Error("Password derivation request failed.");
+      const result = (await response.json()) as { hash?: string };
+      const derived = base64ToBytes(result.hash ?? "");
+      if (derived.length !== DERIVED_KEY_BYTES) throw new Error("Invalid derived key.");
+      return derived;
+    } catch {
+      // Keep credentials and upstream responses out of exception and Worker logs.
+      throw new Error("Shop password service is unavailable.");
+    }
+  }
+
   const passwordKey = await crypto.subtle.importKey(
     "raw",
-    new TextEncoder().encode(password),
+    passwordBytes,
     "PBKDF2",
     false,
     ["deriveBits"],

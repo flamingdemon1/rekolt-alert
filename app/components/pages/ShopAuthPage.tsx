@@ -38,13 +38,13 @@ const authCopy = {
       switchLabel: "Konekte",
     },
     username: "Nom itilizater",
-    usernameHint: "3–30 karakter: let, sif, pwin, tire ouswa underscore.",
+    usernameHint: "3-30 karakter: let, sif, pwin, tire ouswa underscore.",
     password: "Mo-de-pas",
     confirm: "Konfirm mo-de-pas",
     show: "Montre mo-de-pas",
     hide: "Kasiet mo-de-pas",
     security:
-      "Nou pa gard ou mo-de-pas normal. Li transform avek enn sel inik ek 210,000 letap sekirite.",
+      "Nou gard zis enn hash pou ou mo-de-pas, avek enn sel inik pou sak kont.",
     errors: {
       mismatch: "Bann mo-de-pas pa parey.",
       invalid_username: "Met enn nom itilizater valid ant 3 ek 30 karakter.",
@@ -75,13 +75,13 @@ const authCopy = {
     },
     username: "Username",
     usernameHint:
-      "3–30 characters: letters, numbers, dots, hyphens or underscores.",
+      "3-30 characters: letters, numbers, dots, hyphens or underscores.",
     password: "Password",
     confirm: "Confirm password",
     show: "Show password",
     hide: "Hide password",
     security:
-      "Your plain password is never stored. It is processed with a unique salt and 210,000 security rounds.",
+      "We store a salted hash of your password. Each account gets its own salt.",
     errors: {
       mismatch: "The passwords do not match.",
       invalid_username: "Use a valid username between 3 and 30 characters.",
