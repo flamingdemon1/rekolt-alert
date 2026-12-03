@@ -2,6 +2,24 @@ const PASSWORD_HASH_ROUNDS = 600_000;
 const SALT_BYTES = 16;
 const DERIVED_KEY_BYTES = 32;
 
+type PasswordServiceFailure =
+  | "password_service_url_missing"
+  | "password_service_token_missing"
+  | "password_service_invalid_url"
+  | "password_service_timeout"
+  | "password_service_connection_failed"
+  | "password_service_http_error"
+  | "password_service_invalid_response";
+
+export class ShopPasswordServiceError extends Error {
+  constructor(
+    public readonly reason: PasswordServiceFailure,
+    public readonly upstreamStatus?: number,
+  ) {
+    super("Shop password service is unavailable.");
+  }
+}
+
 export type PasswordRecord = {
   hash: string;
   salt: string;
@@ -32,16 +50,22 @@ async function derivePassword(
   const serviceUrl = process.env.SHOP_PASSWORD_SERVICE_URL;
   const serviceToken = process.env.SHOP_PASSWORD_SERVICE_TOKEN;
   if (process.env.SHOP_PASSWORD_SERVICE_REQUIRED === "true" || serviceUrl || serviceToken) {
-    if (!serviceUrl || !serviceToken) {
-      throw new Error("Shop password service is not configured.");
+    if (!serviceUrl) throw new ShopPasswordServiceError("password_service_url_missing");
+    if (!serviceToken) throw new ShopPasswordServiceError("password_service_token_missing");
+    let endpoint: URL;
+    try {
+      endpoint = new URL(serviceUrl);
+    } catch {
+      throw new ShopPasswordServiceError("password_service_invalid_url");
     }
-    const endpoint = new URL(serviceUrl);
     if (endpoint.protocol !== "https:" || endpoint.username || endpoint.password || endpoint.search || endpoint.hash) {
-      throw new Error("Shop password service requires an HTTPS endpoint.");
+      throw new ShopPasswordServiceError("password_service_invalid_url");
     }
 
+    const signal = AbortSignal.timeout(5_000);
+    let response: Response;
     try {
-      const response = await fetch(endpoint, {
+      response = await fetch(endpoint, {
         method: "POST",
         headers: {
           Authorization: `Bearer ${serviceToken}`,
@@ -53,16 +77,29 @@ async function derivePassword(
           iterations,
         }),
         redirect: "error",
-        signal: AbortSignal.timeout(5_000),
+        signal,
       });
-      if (!response.ok) throw new Error("Password derivation request failed.");
+    } catch {
+      throw new ShopPasswordServiceError(
+        signal.aborted ? "password_service_timeout" : "password_service_connection_failed",
+      );
+    }
+
+    if (!response.ok) {
+      throw new ShopPasswordServiceError("password_service_http_error", response.status);
+    }
+
+    try {
       const result = (await response.json()) as { hash?: string };
       const derived = base64ToBytes(result.hash ?? "");
-      if (derived.length !== DERIVED_KEY_BYTES) throw new Error("Invalid derived key.");
+      if (derived.length !== DERIVED_KEY_BYTES) {
+        throw new Error("Invalid derived key.");
+      }
       return derived;
     } catch {
-      // Keep credentials and upstream responses out of exception and Worker logs.
-      throw new Error("Shop password service is unavailable.");
+      throw new ShopPasswordServiceError(
+        signal.aborted ? "password_service_timeout" : "password_service_invalid_response",
+      );
     }
   }
 
