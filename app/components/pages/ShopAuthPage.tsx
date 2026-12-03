@@ -14,6 +14,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
 import { useLanguage } from "../../context/LanguageContext";
+import { useShopSession } from "../../context/ShopSessionContext";
 import { Footer } from "../Footer";
 import { Header } from "../Header";
 
@@ -126,6 +127,7 @@ function waitForShopPage(): Promise<void> {
 export function ShopAuthPage({ mode }: { mode: AuthMode }) {
   const { language, setLanguage } = useLanguage();
   const router = useRouter();
+  const { setUsername: setSessionUsername } = useShopSession();
   const copy = authCopy[language];
   const content = copy[mode];
   const [username, setUsername] = useState("");
@@ -171,7 +173,10 @@ export function ShopAuthPage({ mode }: { mode: AuthMode }) {
         headers: { "content-type": "application/json" },
         body: JSON.stringify({ username, password }),
       });
-      const result = (await response.json()) as { error?: string };
+      const result = (await response.json()) as {
+        error?: string;
+        user?: { username: string };
+      };
 
       if (!response.ok) {
         const knownError = result.error;
@@ -183,6 +188,7 @@ export function ShopAuthPage({ mode }: { mode: AuthMode }) {
         return;
       }
 
+      if (result.user) setSessionUsername(result.user.username);
       openShop();
     } catch {
       setErrorCode("unknown");

@@ -20,6 +20,7 @@ import type {
 } from "../../backend/pages/shop.service";
 import { useLanguage } from "../../context/LanguageContext";
 import { useShopCart } from "../../hooks/useShopCart";
+import { useShopSession } from "../../context/ShopSessionContext";
 import { Footer } from "../Footer";
 import { Header } from "../Header";
 import { ShopCartDrawer } from "../shop/ShopCartDrawer";
@@ -35,6 +36,7 @@ const shopCopy = {
     body: "Dekouver tou 46 prodwi dan katalog-la, depi semans ek zenn plant ziska bann prodwi pou later ek proteksion rekolt.",
     welcome: "Bienveni",
     logout: "Dekonekte",
+    logoutError: "Pa finn kapav dekonekte. Reesey ankor.",
     search: "Rod enn prodwi…",
     filters: {
       all: "Tou prodwi",
@@ -62,6 +64,7 @@ const shopCopy = {
     body: "Browse all 46 catalogue products, from seeds and young plants to soil inputs and crop-protection supplies.",
     welcome: "Welcome",
     logout: "Sign out",
+    logoutError: "Could not sign out. Try again.",
     search: "Search products…",
     filters: {
       all: "All products",
@@ -176,6 +179,8 @@ export function ShopCataloguePage({
   const { language, setLanguage } = useLanguage();
   const router = useRouter();
   const copy = shopCopy[language];
+  const { signOut } = useShopSession();
+  const [logoutFailed, setLogoutFailed] = useState(false);
   const [filter, setFilter] = useState<ShopFilter>("all");
   const [query, setQuery] = useState("");
   const [loggingOut, setLoggingOut] = useState(false);
@@ -240,13 +245,14 @@ export function ShopCataloguePage({
 
   const logout = async () => {
     setLoggingOut(true);
+    setLogoutFailed(false);
     try {
-      await fetch("/api/shop-auth/logout", {
-        method: "POST",
-        credentials: "same-origin",
-      });
-    } finally {
+      await signOut();
       router.push("/magazin/login");
+    } catch {
+      setLogoutFailed(true);
+    } finally {
+      setLoggingOut(false);
     }
   };
 
@@ -281,6 +287,7 @@ export function ShopCataloguePage({
               <b>{cart.itemCount}</b>
             </button>
           </div>
+          {logoutFailed && <p role="alert">{copy.logoutError}</p>}
         </div>
 
         <div className="shop-hero-visual">

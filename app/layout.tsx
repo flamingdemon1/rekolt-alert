@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Manrope, Sora } from "next/font/google";
 import { LanguageProvider } from "./context/LanguageContext";
+import { ShopSessionProvider } from "./context/ShopSessionContext";
 import "./globals.css";
 
 const manrope = Manrope({
@@ -46,7 +47,9 @@ export default function RootLayout({
   return (
     <html lang="mfe">
       <body className={`${manrope.variable} ${sora.variable}`}>
-        <LanguageProvider>{children}</LanguageProvider>
+        <LanguageProvider>
+          <ShopSessionProvider>{children}</ShopSessionProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

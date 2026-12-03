@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { copy } from "../data/site-content";
 import type { Language } from "../types";
+import { HeaderAccountMenu } from "./HeaderAccountMenu";
 
 type HeaderProps = {
   language: Language;
@@ -61,6 +62,8 @@ export function Header({
           ))}
           <ChevronDown size={14} aria-hidden="true" />
         </div>
+
+        <HeaderAccountMenu language={language} activePath={activePath} />
 
         <button
           className="mobile-menu-button"

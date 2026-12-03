@@ -5,6 +5,7 @@ export type PageCard = {
   title: string;
   body: string;
   meta?: string;
+  guide?: { image: string; alt: string; checklist: string[] };
 };
 
 export type PageMetric = {
