@@ -2,6 +2,7 @@ import {
   assertSameOrigin,
   createSessionCookie,
   loginShopUser,
+  logShopAuthFailure,
   ShopAuthError,
 } from "../../../backend/shop-auth/auth.service";
 
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
       },
     );
   } catch (error) {
+    logShopAuthFailure("login", error);
     const status = error instanceof ShopAuthError ? error.status : 503;
     const code =
       error instanceof ShopAuthError ? error.code : "auth_unavailable";
