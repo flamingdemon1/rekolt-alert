@@ -76,7 +76,9 @@ async function derivePassword(
           salt: bytesToBase64(salt),
           iterations,
         }),
-        redirect: "error",
+        // Older Workers runtimes support manual redirects. Non-2xx responses
+        // are rejected below without sending credentials to another URL.
+        redirect: "manual",
         signal,
       });
     } catch {
