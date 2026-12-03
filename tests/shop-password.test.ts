@@ -22,7 +22,7 @@ test("the Worker uses Oracle for new and legacy hashes without forwarding creden
   const fetchMock = t.mock.method(globalThis, "fetch", async (url: URL, options: RequestInit) => {
     assert.equal(url.href, config.SHOP_PASSWORD_SERVICE_URL);
     assert.equal(new Headers(options.headers).get("Authorization"), "Bearer test-worker-token");
-    assert.equal(options.redirect, "error");
+    assert.equal(options.redirect, "manual");
     const payload = JSON.parse(options.body as string);
     calls.push(payload.iterations);
     const password = Buffer.from(payload.password, "base64");
@@ -48,6 +48,12 @@ test("the Worker uses Oracle for new and legacy hashes without forwarding creden
   await assert.rejects(hashPassword(password), { reason: "password_service_invalid_url" });
 
   process.env.SHOP_PASSWORD_SERVICE_URL = config.SHOP_PASSWORD_SERVICE_URL;
+  fetchMock.mock.mockImplementation(async () => Response.redirect("https://other.example.test/derive", 302));
+  await assert.rejects(hashPassword(password), {
+    reason: "password_service_http_error",
+    upstreamStatus: 302,
+  });
+
   fetchMock.mock.mockImplementation(async () => new Response(null, { status: 401 }));
   await assert.rejects(hashPassword(password), {
     reason: "password_service_http_error",
