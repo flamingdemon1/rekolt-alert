@@ -896,12 +896,12 @@
   grid-template-columns: minmax(0, 0.85fr) minmax(450px, 1.15fr);
   gap: clamp(50px, 8vw, 120px);
   padding: 120px max(36px, calc((100vw - 1320px) / 2));
-  background: #efeee6;
-  color: #10261c;
+  background: var(--paper);
+  color: var(--ink);
 }
 
 .responsibleCopy > span {
-  color: #5d7d2b;
+  color: var(--green-accent);
 }
 
 .responsible h2 {
@@ -911,7 +911,7 @@
 .responsibleCopy p {
   max-width: 620px;
   margin: 24px 0 0;
-  color: rgba(16, 38, 28, 0.7);
+  color: var(--muted);
   line-height: 1.75;
 }
 
@@ -925,9 +925,9 @@
   position: relative;
   min-height: 180px;
   padding: 22px;
-  border: 1px solid rgba(12, 43, 30, 0.12);
+  border: 1px solid var(--line);
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.53);
+  background: var(--surface-raised);
 }
 
 .principleGrid article > div {
@@ -944,7 +944,7 @@
   position: absolute;
   top: 24px;
   right: 24px;
-  color: rgba(16, 38, 28, 0.33);
+  color: var(--muted);
   font-size: 0.61rem;
   font-weight: 900;
 }

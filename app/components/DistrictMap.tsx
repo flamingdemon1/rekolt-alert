@@ -99,7 +99,7 @@ export function DistrictMap({
         <svg
           className="district-map"
           viewBox="0 0 390 450"
-          role="img"
+          role="group"
           aria-label="Interactive map of the nine districts of Mauritius"
         >
           <defs>
@@ -139,22 +139,23 @@ export function DistrictMap({
                 onKeyDown={(event) => selectWithKeyboard(event, risk.id)}
                 key={risk.id}
               >
-                <path className="district-depth" d={path} aria-hidden="true" />
-                <path
-                  className={`district-face ${
-                    selected ? "district-morph-shape" : ""
-                  }`}
-                  d={path}
-                />
+                <path className="district-hit-area" d={path} aria-hidden="true" />
+                <g className="district-relief" aria-hidden="true">
+                  <path className="district-depth" d={path} />
+                  <path
+                    className={`district-face ${
+                      selected ? "district-morph-shape" : ""
+                    }`}
+                    d={path}
+                  />
+                </g>
               </g>
             );
           })}
 
           {mappedDistricts.map(({ centroid, risk }) => (
             <text
-              className={`district-code ${
-                risk.id === selectedDistrict ? "selected" : ""
-              }`}
+              className="district-code"
               x={centroid[0]}
               y={centroid[1]}
               aria-hidden="true"

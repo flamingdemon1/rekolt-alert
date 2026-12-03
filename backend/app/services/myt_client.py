@@ -29,9 +29,8 @@ class MytClient:
             or not key
             or not key.get_secret_value().strip()
         ):
-            raise RuntimeError(
-                "Configure MYT_BASE_URL and MYT_API_KEY in the backend .env"
-            )
+            _log.error("my.t is missing an HTTPS MYT_BASE_URL or MYT_API_KEY")
+            raise RuntimeError("Dokter Plant is temporarily unavailable. Please retry later.")
         started = monotonic()
         status = "network_error"
         try:

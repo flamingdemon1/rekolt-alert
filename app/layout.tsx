@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Manrope, Sora } from "next/font/google";
 import { LanguageProvider } from "./context/LanguageContext";
 import "./globals.css";
@@ -12,6 +12,11 @@ const sora = Sora({
   variable: "--font-sora",
   subsets: ["latin"],
 });
+
+export const viewport: Viewport = {
+  colorScheme: "dark",
+  themeColor: "#0d1b14",
+};
 
 export const metadata: Metadata = {
   title: {
