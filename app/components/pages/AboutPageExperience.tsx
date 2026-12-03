@@ -3,16 +3,14 @@
 import {
   ArrowLeft,
   ArrowRight,
-  BarChart3,
   BrainCircuit,
   Camera,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   CloudSun,
   Code2,
-  FileText,
+  Languages,
   LayoutDashboard,
+  Leaf,
   Mic,
   Monitor,
   Server,
@@ -20,311 +18,255 @@ import {
   ShoppingBag,
   Sparkles,
 } from "lucide-react";
-import Image from "next/image";
 import Link from "next/link";
-import { useRef, useState } from "react";
 import { useLanguage } from "../../context/LanguageContext";
 import type { Language } from "../../types";
 import { Footer } from "../Footer";
 import { Header } from "../Header";
 import styles from "../../lor-nou/about.module.css";
 
-const INITIAL_ACTIVE_SLIDE = 1;
+// The farmer's question and Dokter Plant's reply come from a real staging test.
+const FARMER_QUESTION = "Mo bann fey tomat ena tach nwar. Ki mo kapav fer?";
 
 const pageCopy = {
   en: {
     back: "Back home",
-    event: "Build with Gemma 2026 · Middlesex University Mauritius",
-    heroTitle: "Built in Mauritius, for Mauritian farmers.",
+    heroTitle: "For the hands that feed Mauritius.",
     heroBody:
-      "Rekolt Alert combines Gemma 4, crop imagery, local weather, shop data and multilingual guidance to help farmers understand crop problems and take useful first steps.",
+      "Rekolt Alert gives every grower a patient, plain-spoken first step when a crop starts to struggle — in Kreol Morisien or English, by voice, text or photo.",
     meetTeam: "Meet the team",
     seeHow: "See how it works",
-    heroVisualLabel: "Created together in Mauritius",
-    heroVisualTitle: "Five builders. One local mission.",
-    storyEyebrow: "The reason behind the work",
+    conversationLabel: "A real exchange with Dokter Plant",
+    questionMeaning: "My tomato leaves have black spots. What can I do?",
+    reply:
+      "Look closely at the spots. Water the soil, not the leaves, and let air pass between the plants. Don't start any treatment before an agricultural advisor confirms the problem.",
+    followUp: "Are the spots on the older leaves or the new ones?",
+    conversationNote:
+      "From our testing. Every answer is a first step, not a diagnosis.",
+    storyEyebrow: "Why it exists",
     storyTitle: "Why we built Rekolt Alert",
     storyParagraphs: [
-      "Farmers often notice crop problems before they know exactly what is happening. The information they need can be scattered, highly technical or unavailable in the language they use every day.",
-      "We built Rekolt Alert to bring crop imagery, farmer descriptions, local weather, practical guidance and relevant shop products into one accessible experience. Farmers can communicate in English or Kreol Morisien and receive clear first-step support while important decisions remain under human control.",
+      "A grower usually notices that something is wrong long before anyone can tell them what it is: a spot on a leaf, a plant that wilts by noon, a row that won't grow. The help that exists is often far away, highly technical, or written in a language they don't speak at home.",
+      "So we built something that listens first. Farmers describe the problem the way they would to a neighbour — in Kreol or English, by voice or with a photo — and get a careful first step, with local weather, district risks and soil readings close at hand. The final decision always stays with the farmer and a qualified advisor.",
     ],
     quote:
-      "Technology should adapt to the farmer — not force the farmer to adapt to technology.",
+      "Technology should adapt to the farmer — not the other way round.",
     pillarsEyebrow: "Designed around the farmer",
     pillarsTitle: "Local support, from first question to next step.",
     pillars: [
       {
         title: "Speak naturally",
-        body: "Farmers can explain crop problems in English or Kreol Morisien through text or voice.",
+        body: "Explain a crop problem in Kreol Morisien or English, by typing, speaking or adding a photo.",
         icon: Mic,
       },
       {
-        title: "Understand the field",
-        body: "Gemma combines crop images, farmer descriptions, weather context and case information to understand the situation more clearly.",
+        title: "See the local picture",
+        body: "Answers draw on FAREI crop guides, local weather, district risks and soil pH — not generic advice written for somewhere else.",
         icon: BrainCircuit,
       },
       {
-        title: "Act with confidence",
-        body: "Rekolt Alert provides practical first steps, relevant shop products and clear warnings without pretending that AI replaces an agricultural professional.",
+        title: "Act with care",
+        body: "A practical first step that is honest about uncertainty, with relevant products from the shop. It never pretends to replace an agricultural professional.",
         icon: ShieldCheck,
       },
     ],
-    processEyebrow: "One connected workflow",
+    processEyebrow: "One connected journey",
     processTitle: "How Rekolt Alert works",
     process: [
-      ["Farmer speaks or uploads an image", Camera],
-      ["Gemma analyses the crop and description", BrainCircuit],
-      ["Weather, case and shop context are checked", CloudSun],
-      ["Practical guidance and relevant products are shown", ShoppingBag],
-      ["The farmer may save or download a report", FileText],
+      ["The farmer speaks, types or adds a photo", Camera],
+      ["Dokter Plant understands Kreol or English", Languages],
+      ["Local context is added: crop guides, weather, risks, soil", CloudSun],
+      ["A careful first step and useful products come back", ShoppingBag],
     ],
-    teamEyebrow: "Created collaboratively",
-    teamTitle: "The team behind Rekolt Alert",
+    teamEyebrow: "Commitment-Issues",
+    teamTitle: "The people behind Rekolt Alert",
     teamIntro:
-      "Rekolt Alert was created by five Middlesex University Mauritius students working across AI, backend engineering, frontend development, user experience and testing.",
-    previous: "Show previous team slide",
-    next: "Show next team slide",
-    slides: [
-      {
-        label: "Our team",
-        title: "Five people. One shared goal.",
-        description:
-          "Combining AI, engineering, design and local knowledge to create a practical tool for Mauritian agriculture.",
-        image: "/team/team-group-back.jpeg",
-        alt: "The five Rekolt Alert team members standing together at Build with Gemma, seen from behind",
-      },
-      {
-        label: "Our identity",
-        title: "Rekolt Alert",
-        description:
-          "Local technology designed to make agricultural support clearer, faster and more accessible.",
-        image: "/team/team-logo.jpeg",
-        alt: "Rekolt Alert team logo with a glowing code and agricultural emblem",
-        logo: true,
-      },
-      {
-        label: "Built together",
-        title: "Different roles, one working system.",
-        description:
-          "From the farmer interface to Gemma integration, every part was built collaboratively during the hackathon.",
-        image: "/team/team-group-front.jpeg",
-        alt: "The five Rekolt Alert team members together at Build with Gemma",
-      },
-    ],
+      "Five students at Middlesex University Mauritius, each bringing a different skill to one shared problem: helping Mauritian growers protect their harvest.",
+    teamName:
+      "We called ourselves Commitment-Issues. The one thing we never wavered on: the farmer.",
     roles: [
       {
-        name: "Shihad Shibchurn",
-        role: "Creole Integration & AI Testing",
-        body: "Developed and tested multilingual AI behaviour, Mauritian Creole support, agricultural conversations and response quality.",
-      },
-      {
-        name: "Fahim",
-        role: "Frontend Development",
-        body: "Built the main farmer-facing interface, input experience, interactions and visual components.",
-      },
-      {
-        name: "Zuhayr",
-        role: "Frontend & Dashboard",
-        body: "Developed dashboard views, responsive layouts, results displays and supporting frontend interactions.",
+        name: "Shihad",
+        role: "Kreol AI, voice & Oracle Cloud",
+        body: "Shaped how Dokter Plant speaks and listens in Kreol, tested its answers for safety, and runs our Oracle Cloud backend and database.",
       },
       {
         name: "Kavish",
-        role: "UX, Reports & Testing",
-        body: "Designed the farmer journey, accessibility, loading and error states, report experience and full-workflow testing.",
+        role: "Backend & soil sensing",
+        body: "Built the FastAPI backend that connects the AI, weather and soil data, and the simulated pH sensor that feeds readings into Oracle.",
+      },
+      {
+        name: "Fahim",
+        role: "Farmer interface & dashboards",
+        body: "Designed and built the screens farmers use — Dokter Plant, the district map and the dashboards — so they work on any phone.",
       },
       {
         name: "Manav",
-        role: "Backend & Gemma Integration",
-        body: "Built the FastAPI backend, Gemma 4 integration, function calling, weather tools, structured responses and case storage.",
+        role: "UX, testing & reliability",
+        body: "Mapped the farmer's journey, tested every flow from start to finish, and made sure the experience holds up when it matters.",
+      },
+      {
+        name: "Inshiraah",
+        role: "Kreol language & evaluation",
+        body: "Evaluated Dokter Plant's Kreol against real farming phrases, so replies sound natural, clear and respectful.",
       },
     ],
-    purposeTitle: "Five roles. One shared purpose.",
+    purposeTitle: "Five roles. One promise to farmers.",
     purposeBody:
-      "We divided the project across AI, backend engineering, frontend development, user experience and testing — then brought every part together into one solution for Mauritian agriculture.",
+      "Every part — the voice, the backend, the screens, the testing, the language — exists so a grower can ask for help in their own words and get an honest answer.",
     roleLabels: [
-      ["AI & Kreol", Sparkles],
-      ["Frontend", Monitor],
-      ["Dashboard", BarChart3],
-      ["UX & Testing", CheckCircle2],
-      ["Backend & Gemma", Server],
+      ["Kreol AI & Oracle", Sparkles],
+      ["Backend & sensors", Server],
+      ["Interface", Monitor],
+      ["UX & testing", CheckCircle2],
+      ["Kreol language", Languages],
     ],
-    sprintEyebrow: "Technology and acknowledgement",
-    sprintTitle: "Built during a 24-hour sprint",
-    sprintBody:
-      "Rekolt Alert was created for Build with Gemma: Blue Mauritius & Beyond at Middlesex University Mauritius. The prototype demonstrates how multimodal AI, function calling and local-language accessibility can support Mauritius’s food-security ecosystem.",
+    techEyebrow: "What it runs on",
+    techTitle: "Built on Oracle Cloud, made for the field.",
+    techBody:
+      "The backend runs on Oracle Cloud: OCI Compute hosts the AI service, Autonomous Database and ORDS keep the soil readings, and API Gateway gives the website a stable connection. Cloudflare serves the website itself.",
     technologies: [
-      "Gemma 4",
+      "OCI Compute",
+      "Autonomous Database",
+      "ORDS",
+      "OCI API Gateway",
+      "Oracle APEX",
       "FastAPI",
-      "HTML",
-      "CSS",
-      "JavaScript",
-      "Mauritian Creole",
-      "Weather context",
-      "Agricultural shop data",
+      "React + TypeScript",
+      "Cloudflare Workers",
+      "my.t Kreol speech",
+      "DeepSeek",
     ],
+    techLabel: "Technology used",
     responsible:
       "Rekolt Alert provides AI-assisted preliminary guidance. It does not replace inspection or advice from a qualified agricultural professional.",
     ctaTitle: "See Rekolt Alert in action.",
     ctaBody:
       "Start with a crop question, add what you can see, and explore the local context behind every response.",
-    start: "Start a crop conversation",
-    dashboard: "Explore the dashboard",
+    start: "Ask Dokter Plant",
+    dashboard: "See district risks",
   },
   mfe: {
     back: "Retour Akey",
-    event: "Build with Gemma 2026 · Middlesex University Mauritius",
-    heroTitle: "Kree dan Moris, pou bann planter Morisien.",
+    heroTitle: "Pou bann lame ki nouri Moris.",
     heroBody:
-      "Rekolt Alert rasanble Gemma 4, zimaz plant, meteo lokal, done magazin ek gid dan plizier langaz pou ed planter konpran problem rekolt ek pran bann premie aksion itil.",
+      "Rekolt Alert donn sak planter enn premie pa kler ek pasian kan enn plant koumans soufer — an Kreol Morisien ouswa English, par lavwa, text ouswa foto.",
     meetTeam: "Zwenn lekip-la",
     seeHow: "Get kouma li marse",
-    heroVisualLabel: "Kree ansam dan Moris",
-    heroVisualTitle: "Sink dimounn. Enn mision lokal.",
-    storyEyebrow: "Rezon deryer nou travay",
+    conversationLabel: "Enn vre lesanz avek Dokter Plant",
+    questionMeaning: "",
+    reply:
+      "Gade tach-la byin pre. Pa met delo lor fey; done delo dan later. Les bon vant pase ant bann plant. Pa kominse okenn tretman avan problem-la konfirme ek enn konseye agrikol.",
+    followUp: "Eski tach-la lor bann fey pli ansien ouswa lor bann nouvo fey?",
+    conversationNote:
+      "Depi nou bann test. Sak repons se enn premie pa, pa enn diagnostik.",
+    storyEyebrow: "Kifer li egziste",
     storyTitle: "Kifer nou finn kree Rekolt Alert",
     storyParagraphs: [
-      "Souvan, bann planter trouv enn problem lor zot rekolt avan ki zot kone exakteman ki pe arive. Informasion ki zot bizin kapav disperse, tro teknik ouswa pa disponib dan langaz ki zot servi toulezour.",
-      "Nou finn kree Rekolt Alert pou rasanble zimaz plant, deskripsion planter, meteo lokal, gid pratik ek prodwi magazin dan enn sel lexperyans aksesib. Planter kapav koz an English ouswa Kreol Morisien ek gagn bann premie konsey kler, pandan ki bann desizion inportan res anba kontrol imin.",
+      "Souvan, enn planter trouve ki enn zafer pa bon lontan avan ki kikenn kapav dir li ki li ete: enn tas lor enn fey, enn plant ki fane avan midi, enn ranze ki pa pouse. Led ki egziste souvan lwin, tro teknik, ouswa ekrir dan enn langaz ki li pa koz lakaz.",
+      "Alor nou finn kree enn zouti ki ekout avan. Planter explik problem-la kouma li ti pou explik so vwazin — an Kreol ouswa English, par lavwa ouswa avek enn foto — ek li gagn enn premie pa prisan, avek meteo lokal, risk par distrik ek done later pre kot li. Desizion final res touzour ant lame planter ek enn konseye kalifie.",
     ],
-    quote:
-      "Teknolozi bizin adapte ar planter — pa fors planter adapte ar teknolozi.",
+    quote: "Teknolozi bizin adapte ar planter — pa lekontrer.",
     pillarsEyebrow: "Kree otour planter",
     pillarsTitle: "Sipor lokal, depi premie kestyon ziska prosin etap.",
     pillars: [
       {
         title: "Koz dan ou fason",
-        body: "Planter kapav explik problem rekolt an English ouswa Kreol Morisien, par text ouswa lavwa.",
+        body: "Explik enn problem rekolt an Kreol Morisien ouswa English, par ekrir, koze ouswa azout enn foto.",
         icon: Mic,
       },
       {
-        title: "Konpran seki ena dan karo",
-        body: "Gemma rasanble zimaz plant, deskripsion planter, meteo ek informasion lor ka-la pou konpran sityasion-la pli kler.",
+        title: "Get sityasion lokal",
+        body: "Bann repons servi gid FAREI, meteo lokal, risk par distrik ek pH later — pa konsey zeneral ki finn ekrir pou lot plas.",
         icon: BrainCircuit,
       },
       {
-        title: "Azir avek konfians",
-        body: "Rekolt Alert donn bann premie aksion pratik, prodwi magazin apropriye ek lavertisman kler san pretann ranplas enn profesionel agrikol.",
+        title: "Azir avek pridans",
+        body: "Enn premie aksion pratik, onet lor seki pa sir, avek prodwi apropriye depi magazin. Li zame pretann ranplas enn profesionel agrikol.",
         icon: ShieldCheck,
       },
     ],
     processEyebrow: "Enn parkour konekte",
     processTitle: "Kouma Rekolt Alert marse",
     process: [
-      ["Planter koze ouswa azout enn foto", Camera],
-      ["Gemma analiz plant ek deskripsion", BrainCircuit],
-      ["Meteo, ka ek magazin gagn verifie", CloudSun],
-      ["Gid pratik ek prodwi apropriye afise", ShoppingBag],
-      ["Planter kapav sov ouswa telecharg enn rapor", FileText],
+      ["Planter koze, ekrir ouswa azout enn foto", Camera],
+      ["Dokter Plant konpran Kreol ouswa English", Languages],
+      ["Konteks lokal azoute: gid, meteo, risk, later", CloudSun],
+      ["Enn premie pa prisan ek prodwi itil retourne", ShoppingBag],
     ],
-    teamEyebrow: "Kree an kolaborasion",
-    teamTitle: "Lekip deryer Rekolt Alert",
+    teamEyebrow: "Commitment-Issues",
+    teamTitle: "Bann dimounn deryer Rekolt Alert",
     teamIntro:
-      "Sink etidian Middlesex University Mauritius finn kree Rekolt Alert ansam, avek bann rol dan AI, backend, frontend, lexperyans itilizater ek test.",
-    previous: "Montre slide lekip avan",
-    next: "Montre prosin slide lekip",
-    slides: [
-      {
-        label: "Nou lekip",
-        title: "Sink dimounn. Enn lobzektif.",
-        description:
-          "AI, devlopman, design ek konesans lokal finn zwenn pou kree enn zouti pratik pou lagrikiltir Moris.",
-        image: "/team/team-group-back.jpeg",
-        alt: "Sink manb lekip Rekolt Alert ansam kot Build with Gemma, depi deryer",
-      },
-      {
-        label: "Nou lidantite",
-        title: "Rekolt Alert",
-        description:
-          "Enn teknolozi lokal pou rann sipor agrikol pli kler, pli rapid ek pli aksesib.",
-        image: "/team/team-logo.jpeg",
-        alt: "Logo lekip Rekolt Alert avek enn sinbol code ek lagrikiltir ki pe briye",
-        logo: true,
-      },
-      {
-        label: "Kree ansam",
-        title: "Bann rol diferan, enn sel sistem.",
-        description:
-          "Depi linterfas planter ziska integrasion Gemma, sak parti finn kree an kolaborasion pandan hackathon.",
-        image: "/team/team-group-front.jpeg",
-        alt: "Sink manb lekip Rekolt Alert ansam kot Build with Gemma",
-      },
-    ],
+      "Sink etidian Middlesex University Mauritius, sakenn avek enn konpetans diferan, lor enn sel problem: ed bann planter Morisien protez zot rekolt.",
+    teamName:
+      "Nou finn apel nou-mem Commitment-Issues. Me enn sel zafer nou zame finn lese tonbe: planter.",
     roles: [
       {
-        name: "Shihad Shibchurn",
-        role: "Integrasion Kreol & Test AI",
-        body: "Finn devlop ek teste konportman AI miltilang, sipor Kreol Morisien, konversasion agrikol ek kalite repons.",
-      },
-      {
-        name: "Fahim",
-        role: "Devlopman Frontend",
-        body: "Finn kree linterfas prinsipal pou planter, lexperyans input, interaksion ek bann eleman viziel.",
-      },
-      {
-        name: "Zuhayr",
-        role: "Frontend & Dashboard",
-        body: "Finn devlop dashboard, layout responsive, afisaz rezilta ek bann interaksion frontend.",
+        name: "Shihad",
+        role: "AI Kreol, lavwa & Oracle Cloud",
+        body: "Finn form fason Dokter Plant koze ek ekoute an Kreol, finn teste so bann repons pou sekirite, ek li fer backend ek bazdone Oracle Cloud marse.",
       },
       {
         name: "Kavish",
-        role: "UX, Rapor & Test",
-        body: "Finn design parkour planter, aksesibilite, leta loading ek erer, lexperyans rapor ek test konple.",
+        role: "Backend & sanser later",
+        body: "Finn kree backend FastAPI ki konekte AI, meteo ek done later, ek sanser pH simile ki avoy bann mezir dan Oracle.",
+      },
+      {
+        name: "Fahim",
+        role: "Linterfas planter & dashboard",
+        body: "Finn desine ek kree bann ekran ki planter servi — Dokter Plant, kart distrik ek dashboard — pou ki zot marse lor nenport ki telefonn.",
       },
       {
         name: "Manav",
-        role: "Backend & Integrasion Gemma",
-        body: "Finn kree backend FastAPI, integrasion Gemma 4, function calling, zouti meteo, repons striktire ek stokaz ka.",
+        role: "UX, test & fiabilite",
+        body: "Finn trase parkour planter, teste sak etap depi koumansman ziska lafin, ek asire ki lexperyans tenir kan li konte.",
+      },
+      {
+        name: "Inshiraah",
+        role: "Langaz Kreol & evalyasion",
+        body: "Finn evalye Kreol Dokter Plant avek vre fraz agrikol, pou ki bann repons sonn natirel, kler ek respektye.",
       },
     ],
-    purposeTitle: "Sink rol. Enn sel lobzektif.",
+    purposeTitle: "Sink rol. Enn promes pou planter.",
     purposeBody:
-      "Nou finn diviz proze-la ant AI, backend, frontend, lexperyans itilizater ek test — apre nou finn rasanble tou dan enn solision pou lagrikiltir Moris.",
+      "Sak parti — lavwa, backend, ekran, test, langaz — la pou ki enn planter kapav dimann led dan so prop mo ek gagn enn repons onet.",
     roleLabels: [
-      ["AI & Kreol", Sparkles],
-      ["Frontend", Monitor],
-      ["Dashboard", BarChart3],
-      ["UX & Test", CheckCircle2],
-      ["Backend & Gemma", Server],
+      ["AI Kreol & Oracle", Sparkles],
+      ["Backend & sanser", Server],
+      ["Linterfas", Monitor],
+      ["UX & test", CheckCircle2],
+      ["Langaz Kreol", Languages],
     ],
-    sprintEyebrow: "Teknolozi ek rekonesans",
-    sprintTitle: "Kree pandan enn sprint 24-er",
-    sprintBody:
-      "Rekolt Alert finn kree pou Build with Gemma: Blue Mauritius & Beyond kot Middlesex University Mauritius. Prototip-la montre kouma AI multimodal, function calling ek aksesibilite dan langaz lokal kapav soutenir sekirite alimanter Moris.",
+    techEyebrow: "Lor ki li marse",
+    techTitle: "Bati lor Oracle Cloud, fer pou dan karo.",
+    techBody:
+      "Backend-la marse lor Oracle Cloud: OCI Compute ebers servis AI, Autonomous Database ek ORDS gard bann mezir later, ek API Gateway donn sit-la enn koneksion stab. Cloudflare servi sit web-la limem.",
     technologies: [
-      "Gemma 4",
+      "OCI Compute",
+      "Autonomous Database",
+      "ORDS",
+      "OCI API Gateway",
+      "Oracle APEX",
       "FastAPI",
-      "HTML",
-      "CSS",
-      "JavaScript",
-      "Kreol Morisien",
-      "Konteks meteo",
-      "Done magazin agrikol",
+      "React + TypeScript",
+      "Cloudflare Workers",
+      "Lavwa Kreol my.t",
+      "DeepSeek",
     ],
+    techLabel: "Teknolozi ki nou servi",
     responsible:
       "Rekolt Alert donn bann premie gid avek led AI. Li pa ranplas inspeksion ouswa konsey enn profesionel agrikol kalifie.",
     ctaTitle: "Get Rekolt Alert an aksion.",
     ctaBody:
       "Koumans avek enn kestyon lor rekolt, azout seki ou pe trouve, ek dekouver konteks lokal deryer sak repons.",
-    start: "Koumans enn konversasion agrikol",
-    dashboard: "Explor dashboard",
+    start: "Dimann Dokter Plant",
+    dashboard: "Get risk par distrik",
   },
 } as const;
-
-function positionFor(index: number, active: number) {
-  if (index === active) return styles.active;
-  if (index === (active + 2) % 3) return styles.left;
-  return styles.right;
-}
 
 export function AboutPageExperience() {
   const { language, setLanguage } = useLanguage();
   const content = pageCopy[language];
-  const [activeSlide, setActiveSlide] = useState(INITIAL_ACTIVE_SLIDE);
-  const touchStart = useRef<number | null>(null);
-
-  const rotate = (direction: -1 | 1) => {
-    setActiveSlide((current) => (current + direction + 3) % 3);
-  };
 
   return (
     <main className={styles.page}>
@@ -340,16 +282,15 @@ export function AboutPageExperience() {
         <div className={styles.heroGrid}>
           <div className={styles.heroCopy}>
             <Link className={styles.backLink} href="/">
-              <ArrowLeft size={17} />
+              <ArrowLeft size={17} aria-hidden="true" />
               {content.back}
             </Link>
-            <span className={styles.eventBadge}>{content.event}</span>
             <h1>{content.heroTitle}</h1>
             <p>{content.heroBody}</p>
             <div className={styles.heroActions}>
               <a className={styles.primaryAction} href="#team">
                 {content.meetTeam}
-                <ArrowRight size={18} />
+                <ArrowRight size={18} aria-hidden="true" />
               </a>
               <a className={styles.secondaryAction} href="#process">
                 {content.seeHow}
@@ -357,31 +298,29 @@ export function AboutPageExperience() {
             </div>
           </div>
 
-          <div className={styles.heroVisual} aria-label={content.heroVisualTitle}>
-            <div className={styles.heroImage}>
-              <Image
-                src="/team/team-group-front.jpeg"
-                alt=""
-                fill
-                priority
-                unoptimized
-                sizes="(max-width: 760px) 90vw, 46vw"
-              />
+          <figure className={styles.conversation}>
+            <figcaption className={styles.conversationHeader}>
+              <Leaf size={18} aria-hidden="true" />
+              {content.conversationLabel}
+            </figcaption>
+            <p className={styles.farmerBubble} lang="mfe">
+              {FARMER_QUESTION}
+              {content.questionMeaning && (
+                <span className={styles.bubbleTranslation} lang="en">
+                  {content.questionMeaning}
+                </span>
+              )}
+            </p>
+            <div className={styles.replyBubble}>
+              <strong>Dokter Plant</strong>
+              <p>{content.reply}</p>
+              <p className={styles.replyQuestion}>{content.followUp}</p>
             </div>
-            <div className={styles.heroVisualCopy}>
-              <span>{content.heroVisualLabel}</span>
-              <strong>{content.heroVisualTitle}</strong>
-            </div>
-            <div className={styles.heroLogo}>
-              <Image
-                src="/team/team-logo.jpeg"
-                alt=""
-                width={100}
-                height={100}
-                unoptimized
-              />
-            </div>
-          </div>
+            <p className={styles.conversationNote}>
+              <ShieldCheck size={16} aria-hidden="true" />
+              {content.conversationNote}
+            </p>
+          </figure>
         </div>
       </section>
 
@@ -409,12 +348,11 @@ export function AboutPageExperience() {
           <h2>{content.pillarsTitle}</h2>
         </div>
         <div className={styles.pillarGrid}>
-          {content.pillars.map(({ title, body, icon: Icon }, index) => (
+          {content.pillars.map(({ title, body, icon: Icon }) => (
             <article key={title}>
               <div>
                 <Icon size={23} aria-hidden="true" />
               </div>
-              <small>0{index + 1}</small>
               <h3>{title}</h3>
               <p>{body}</p>
             </article>
@@ -449,106 +387,14 @@ export function AboutPageExperience() {
           <p>{content.teamIntro}</p>
         </div>
 
-        <div
-          className={styles.carousel}
-          aria-label={content.teamTitle}
-          aria-roledescription="carousel"
-          tabIndex={0}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowLeft") {
-              event.preventDefault();
-              rotate(-1);
-            }
-            if (event.key === "ArrowRight") {
-              event.preventDefault();
-              rotate(1);
-            }
-          }}
-          onTouchStart={(event) => {
-            touchStart.current = event.touches[0]?.clientX ?? null;
-          }}
-          onTouchEnd={(event) => {
-            if (touchStart.current === null) return;
-            const distance =
-              (event.changedTouches[0]?.clientX ?? touchStart.current) -
-              touchStart.current;
-            if (Math.abs(distance) > 45) rotate(distance > 0 ? -1 : 1);
-            touchStart.current = null;
-          }}
-        >
-          <div className={styles.carouselStage}>
-            {content.slides.map((slide, index) => {
-              const active = index === activeSlide;
-              const isLogo = "logo" in slide && slide.logo;
-              return (
-                <button
-                  className={`${styles.carouselCard} ${positionFor(index, activeSlide)} ${
-                    isLogo ? styles.logoCard : ""
-                  }`}
-                  type="button"
-                  aria-label={`${slide.label}: ${slide.title}`}
-                  aria-current={active ? "true" : undefined}
-                  onClick={() => setActiveSlide(index)}
-                  key={slide.image}
-                >
-                  <Image
-                    className={styles.carouselImage}
-                    src={slide.image}
-                    alt={slide.alt}
-                    fill
-                    loading="lazy"
-                    unoptimized
-                    sizes="(max-width: 600px) 82vw, (max-width: 1024px) 48vw, 34vw"
-                  />
-                  <span className={styles.cardShade} aria-hidden="true" />
-                  <span className={styles.carouselCaption}>
-                    <small>{slide.label}</small>
-                    <strong>{slide.title}</strong>
-                    <span>{slide.description}</span>
-                  </span>
-                </button>
-              );
-            })}
-            <button
-              className={`${styles.sideCardHitArea} ${styles.sideCardHitLeft}`}
-              type="button"
-              aria-label={`Show ${content.slides[(activeSlide + 2) % 3].title} in the centre`}
-              onClick={() => setActiveSlide((activeSlide + 2) % 3)}
-            />
-            <button
-              className={`${styles.sideCardHitArea} ${styles.sideCardHitRight}`}
-              type="button"
-              aria-label={`Show ${content.slides[(activeSlide + 1) % 3].title} in the centre`}
-              onClick={() => setActiveSlide((activeSlide + 1) % 3)}
-            />
-          </div>
-
-          <div className={styles.carouselControls}>
-            <button
-              type="button"
-              aria-label={content.previous}
-              onClick={() => rotate(-1)}
-            >
-              <ChevronLeft size={21} />
-            </button>
-            <span aria-hidden="true">
-              {content.slides.map((slide, index) => (
-                <i className={index === activeSlide ? styles.dotActive : ""} key={slide.image} />
-              ))}
-            </span>
-            <button type="button" aria-label={content.next} onClick={() => rotate(1)}>
-              <ChevronRight size={21} />
-            </button>
-          </div>
-          <p className={styles.srOnly} aria-live="polite">
-            Slide {activeSlide + 1} of 3: {content.slides[activeSlide].alt}
-          </p>
-        </div>
+        <p className={styles.teamName}>{content.teamName}</p>
 
         <div className={styles.roleGrid}>
-          {content.roles.map((member, index) => (
+          {content.roles.map((member) => (
             <article key={member.name}>
-              <span>0{index + 1}</span>
+              <span className={styles.monogram} aria-hidden="true">
+                {member.name.charAt(0)}
+              </span>
               <h3>{member.name}</h3>
               <strong>{member.role}</strong>
               <p>{member.body}</p>
@@ -559,7 +405,6 @@ export function AboutPageExperience() {
 
       <section className={styles.sharedPurpose}>
         <div>
-          <span>05 / 01</span>
           <h2>{content.purposeTitle}</h2>
           <p>{content.purposeBody}</p>
         </div>
@@ -575,15 +420,15 @@ export function AboutPageExperience() {
 
       <section className={styles.technology}>
         <div className={styles.techCopy}>
-          <span>{content.sprintEyebrow}</span>
-          <h2>{content.sprintTitle}</h2>
-          <p>{content.sprintBody}</p>
+          <span>{content.techEyebrow}</span>
+          <h2>{content.techTitle}</h2>
+          <p>{content.techBody}</p>
           <aside>
             <ShieldCheck size={22} aria-hidden="true" />
             {content.responsible}
           </aside>
         </div>
-        <div className={styles.techBadges} aria-label="Technology used">
+        <div className={styles.techBadges} aria-label={content.techLabel}>
           {content.technologies.map((technology) => (
             <span key={technology}>
               <Code2 size={16} aria-hidden="true" />
@@ -605,10 +450,10 @@ export function AboutPageExperience() {
         <div>
           <Link href="/check-plant">
             {content.start}
-            <ArrowRight size={18} />
+            <ArrowRight size={18} aria-hidden="true" />
           </Link>
           <Link href="/banne-done">
-            <LayoutDashboard size={18} />
+            <LayoutDashboard size={18} aria-hidden="true" />
             {content.dashboard}
           </Link>
         </div>
