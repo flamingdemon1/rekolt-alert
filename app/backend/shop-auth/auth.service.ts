@@ -11,6 +11,7 @@ import {
   hashPassword,
   hashSessionToken,
   passwordPolicy,
+  ShopPasswordServiceError,
   verifyPassword,
 } from "./password.service";
 
@@ -33,6 +34,14 @@ export function logShopAuthFailure(
   error: unknown,
 ): void {
   if (error instanceof ShopAuthError) return;
+  if (error instanceof ShopPasswordServiceError) {
+    console.error("shop_auth_unavailable", {
+      operation,
+      reason: error.reason,
+      upstream_status: error.upstreamStatus,
+    });
+    return;
+  }
 
   const message = error instanceof Error ? error.message : "";
   let reason = "unexpected_error";
@@ -44,8 +53,6 @@ export function logShopAuthFailure(
     reason = "d1_binding_missing";
   } else if (/^D1_(?:ERROR|EXEC_ERROR)\b/.test(message)) {
     reason = "d1_query_failed";
-  } else if (message.startsWith("Shop password service")) {
-    reason = "password_service_unavailable";
   }
 
   console.error("shop_auth_unavailable", { operation, reason });
