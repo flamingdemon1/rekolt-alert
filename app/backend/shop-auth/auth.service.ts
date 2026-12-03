@@ -44,6 +44,8 @@ export function logShopAuthFailure(
     reason = "d1_binding_missing";
   } else if (/^D1_(?:ERROR|EXEC_ERROR)\b/.test(message)) {
     reason = "d1_query_failed";
+  } else if (message.startsWith("Shop password service")) {
+    reason = "password_service_unavailable";
   }
 
   console.error("shop_auth_unavailable", { operation, reason });
